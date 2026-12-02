@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authority Dashboard | CampusPulse</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="authority-dashboard.css" />
+</head>
+<body class="authority-page">
+  <!-- NAVBAR -->
+  <header class="site-header">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="CampusPulse Logo">
+    </a>
+    <nav class="nav-capsule">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="authority-dashboard.html" class="nav-link active">Authority Dashboard</a>
+    </nav>
+    <div class="profile-wrapper">
+      <button class="profile-badge" id="profileBtn" onclick="toggleProfileMenu()" title="Open Authority Profile">
+        <span class="avatar-circle" id="userInitial">A</span>
+        <svg class="person-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-header">
+          <strong id="authorityFullName">Campus Authority</strong>
+          <small id="authorityEmail">authority@college.edu</small>
+        </div>
+        <hr>
+        <a href="authority-dashboard.html">Dashboard</a>
+        <a href="login.html" class="logout-link">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="authority-container">
+    <div class="page-top">
+      <div>
+        <div class="eyebrow">CAMPUS MANAGEMENT</div>
+        <h1 class="page-title">All Campus <span>Reports.</span></h1>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <section class="summary-section">
+      <div class="summary-heading">
+        <div>
+          <h2>Campus Overview</h2>
+          <p>Track all reports across the campus at a glance.</p>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card total-card">
+          <div class="summary-card-top">
+            <div class="summary-icon">📋</div>
+            <span class="summary-label">ALL REPORTS</span>
+          </div>
+          <div class="summary-number" id="totalReports" data-target="0">0</div>
+          <h3>Total Reports</h3>
+          <p class="summary-description">All submitted campus issues</p>
+        </div>
+        <div class="summary-card pending-card">
+          <div class="summary-card-top">
+            <div class="summary-icon">⏳</div>
+            <span class="summary-label">PENDING</span>
+          </div>
+          <div class="summary-number" id="pendingReports" data-target="0">0</div>
+          <h3>Pending</h3>
+          <p class="summary-description">Waiting for attention</p>
+        </div>
+        <div class="summary-card progress-card">
+          <div class="summary-card-top">
+            <div class="summary-icon">⚙️</div>
+            <span class="summary-label">IN PROGRESS</span>
+          </div>
+          <div class="summary-number" id="progressReports" data-target="0">0</div>
+          <h3>In Progress</h3>
+          <p class="summary-description">Currently being handled</p>
+        </div>
+        <div class="summary-card resolved-card">
+          <div class="summary-card-top">
+            <div class="summary-icon">✓</div>
+            <span class="summary-label">RESOLVED</span>
+          </div>
+          <div class="summary-number" id="resolvedReports" data-target="0">0</div>
+          <h3>Resolved</h3>
+          <p class="summary-description">Successfully completed issues</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Toolbar -->
+    <section class="report-toolbar">
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterReports('All', this)">All Reports</button>
+        <button class="filter-btn" onclick="filterReports('Pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterReports('In Progress', this)">In Progress</button>
+        <button class="filter-btn" onclick="filterReports('Resolved', this)">Resolved</button>
+      </div>
+      <div class="report-tools">
+        <div class="report-search">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input type="search" id="authoritySearch" placeholder="Search reports by ID, title, location..." aria-label="Search reports" oninput="searchReports()">
+        </div>
+        <div class="report-sort">
+          <select id="categoryFilter" aria-label="Filter by category" onchange="filterCategory()">
+            <option value="All">All Categories</option>
+            <option value="Water">Water</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="Hostel">Hostel</option>
+            <option value="Library">Library</option>
+            <option value="Cleanliness">Cleanliness</option>
+            <option value="Safety">Safety</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="report-priority">
+          <select id="priorityFilter" aria-label="Filter by priority" onchange="filterPriority()">
+            <option value="All">All Priorities</option>
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+          </select>
+        </div>
+        <div class="report-sort">
+          <select id="sortReports" aria-label="Sort reports" onchange="sortReports()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="priority-high">High Priority First</option>
+            <option value="priority-low">Low Priority First</option>
+            <option value="status">By Status</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports List -->
+    <div class="reports-grid" id="authorityReportsGrid"></div>
+  </main>
+
+  <!-- Report Details Modal -->
+  <div id="authorityDetailsModal" class="modal-overlay" onclick="handleAuthorityBackdropClick(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authorityModalTitle">
+      <div class="modal-header">
+        <div>
+          <span id="authorityModalTicketId" class="ticket-badge">#CMP-101</span>
+          <h3 id="authorityModalTitle" class="modal-title">Issue Title</h3>
+        </div>
+        <button class="modal-close" onclick="closeAuthorityDetailsModal()" aria-label="Close details">&times;</button>
+      </div>
+
+      <!-- Status Tracker -->
+      <div class="status-tracker">
+        <div class="tracker-step" id="authorityStepSubmitted">
+          <div class="step-dot">1</div>
+          <span>Submitted</span>
+        </div>
+        <div class="tracker-line" id="authorityLine1"></div>
+        <div class="tracker-step" id="authorityStepProgress">
+          <div class="step-dot">2</div>
+          <span>In Progress</span>
+        </div>
+        <div class="tracker-line" id="authorityLine2"></div>
+        <div class="tracker-step" id="authorityStepResolved">
+          <div class="step-dot">3</div>
+          <span>Resolved</span>
+        </div>
+      </div>
+
+      <!-- Report Metadata -->
+      <div class="modal-meta">
+        <div><strong>Category:</strong> <span id="authorityModalCategory">-</span></div>
+        <div><strong>Location:</strong> <span id="authorityModalLocation">-</span></div>
+        <div><strong>Submitted On:</strong> <span id="authorityModalDate">-</span></div>
+        <div><strong>Priority:</strong> <span id="authorityModalPriority">-</span></div>
+        <div><strong>Assigned Worker:</strong> <span id="authorityModalAssignee">-</span></div>
+        <div><strong>Current Status:</strong> <span id="authorityModalStatus">-</span></div>
+      </div>
+
+      <!-- Full Description -->
+      <div class="modal-body">
+        <label>Full Description</label>
+        <p id="authorityModalDescription">Detailed issue text appears here.</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <div class="action-group">
+          <label class="action-label">Update Status</label>
+          <select id="authorityModalStatusSelect" class="status-select" onchange="updateAuthorityReportStatus(this.value)">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="action-group">
+          <label class="action-label">Priority</label>
+          <select id="authorityModalPrioritySelect" class="priority-select" onchange="updateAuthorityReportPriority(this.value)">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+        <div class="action-group">
+          <label class="action-label">Assign Worker</label>
+          <select id="authorityModalAssignSelect" class="assign-select" onchange="updateAuthorityReportAssignee(this.value)">
+            <option value="">Unassigned</option>
+            <option value="Ramesh (Electrical)">Ramesh (Electrical)</option>
+            <option value="Sita (Plumbing)">Sita (Plumbing)</option>
+            <option value="Amit (Wi-Fi)">Amit (Wi-Fi)</option>
+            <option value="Priya (Cleanliness)">Priya (Cleanliness)</option>
+            <option value="Vikram (Carpentry)">Vikram (Carpentry)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeAuthorityDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="authorityToast" class="toast" aria-live="polite" aria-atomic="true">
+    <div class="toast-content">
+      <span class="toast-message" id="authorityToastMessage">Action completed successfully.</span>
+    </div>
+  </div>
+
+  <script src="authority-dashboard.js"></script>
+</body>
+</html>
