@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — About Us</title>
+  <link rel="stylesheet" href="about.css" />
+</head>
+<body>
+  <!-- Ambient soft blush background orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- Floating Pill Navbar -->
+  <header class="site-header">
+  <nav class="navbar" aria-label="Primary Navigation">
+    <a href="index.html" class="brand-logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        class="brand-logo-img"
+      />
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html" class="active">About Us</a></li>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="login.html">Campus Pass</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <button type="button" class="nav-cta-btn" onclick="openHelpModal(event)">
+        Get Help
+      </button>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        aria-label="Toggle navigation menu"
+        onclick="toggleMobileNav()"
+      >
+        ☰
+      </button>
+    </div>
+  </nav>
+</header>
+
+  <main class="about-container">
+    <!-- Hero Story Section -->
+    <section class="about-hero reveal-item">
+      <span class="eyebrow-pill">OUR STORY & MISSION</span>
+      <h1 class="hero-title">
+        Built to Give Every Student Voice a <span>Visible Pulse.</span>
+      </h1>
+      <p class="hero-subtitle">
+        CampusPulse turns everyday campus friction—from flickering lab projectors to Wi-Fi dead zones—into transparent, trackable action between students and campus teams.
+      </p>
+
+      <div class="hero-actions">
+        <a href="login.html" class="btn-primary">Activate Campus Pass →</a>
+        <a href="#pillars" class="btn-outline">Explore Our Values</a>
+      </div>
+    </section>
+
+    <!-- Live Impact Metrics Strip -->
+    <section class="impact-strip reveal-item" aria-label="CampusPulse Impact">
+      <div class="impact-card">
+        <strong class="counter" data-target="3">0</strong>
+        <span>Simple Progress Stages</span>
+        <p>Submitted, In Progress, and Resolved—always visible in real time.</p>
+      </div>
+      <div class="impact-card">
+        <strong class="counter" data-target="24" data-suffix="h">0</strong>
+        <span>Target First Response</span>
+        <p>Direct routing to the right campus department without paper bottlenecks.</p>
+      </div>
+      <div class="impact-card">
+        <strong class="counter" data-target="100" data-suffix="%">0</strong>
+        <span>Student-First Clarity</span>
+        <p>Photo evidence, live status timelines, and instant withdrawal control.</p>
+      </div>
+    </section>
+
+    <!-- Two-Column Mission & Vision Split -->
+    <section class="story-split reveal-item">
+      <div class="story-card">
+        <span class="section-tag">WHY WE STARTED</span>
+        <h2>No More Black-Hole Complaints</h2>
+        <p>
+          Too often, students notice broken equipment, water leaks, or network drops on campus—report them once—and never hear back. That silence makes students stop speaking up.
+        </p>
+        <p>
+          We designed <strong>CampusPulse</strong> so every submission feels alive: you see exactly when your request is logged, when maintenance picks it up, and when the fix is complete.
+        </p>
+      </div>
+
+      <div class="journey-card">
+        <span class="section-tag">THE 3-STEP PULSE</span>
+        <h3>How Every Fix Moves Forward</h3>
+        <div class="journey-steps">
+          <div class="journey-step">
+            <span class="step-num">1</span>
+            <div>
+              <h4>Spot & Share</h4>
+              <p>Pinpoint the block, room, and optional photo evidence in seconds.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num">2</span>
+            <div>
+              <h4>Live Coordinator Action</h4>
+              <p>Campus teams pick up the ticket and update status transparently.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num">3</span>
+            <div>
+              <h4>Verified Resolution</h4>
+              <p>Confirmed fixes keep classrooms, labs, and common spaces thriving.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Pillars Grid -->
+    <section class="pillars-section reveal-item" id="pillars">
+      <div class="section-heading">
+        <span class="section-tag">WHAT DRIVES US</span>
+        <h2>Four Principles Behind CampusPulse</h2>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <div class="pillar-icon">💗</div>
+          <h3>Human-Centered Design</h3>
+          <p>Warm, approachable interfaces that students genuinely enjoy visiting—never clunky forms.</p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">⚡</div>
+          <h3>Zero Guesswork Tracking</h3>
+          <p>Clear milestone timelines remove the frustration of wondering who is handling an issue.</p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">📸</div>
+          <h3>Visual Clarity</h3>
+          <p>Quick photo attachments help technicians bring the right tools on their very first visit.</p>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-icon">🤝</div>
+          <h3>Shared Campus Pride</h3>
+          <p>When students and staff collaborate openly, the entire campus improves faster together.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bottom Call-to-Action Banner -->
+    <section class="cta-banner reveal-item">
+      <div>
+        <h2>Ready to Be Part of a Better Campus?</h2>
+        <p>Sign in with your Campus Pass to check live updates or connect with campus services.</p>
+      </div>
+      <div class="cta-banner-actions">
+        <a href="login.html" class="btn-primary">Open Campus Pass</a>
+        <a href="index.html" class="btn-outline">Back to Home</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 <strong>CampusPulse</strong> • Crafted for a Smarter, Responsive Campus Community</p>
+  </footer>
+
+  <!-- Quick Campus Help Modal (Triggered by "Get Help" button) -->
+  <div class="help-modal-overlay" id="helpModal" onclick="handleHelpBackdrop(event)">
+    <div class="help-modal-card" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="help-modal-header">
+        <span class="eyebrow-pill">CAMPUS SUPPORT DESK</span>
+        <button type="button" class="close-modal-btn" aria-label="Close help dialog" onclick="closeHelpModal()">
+          ×
+        </button>
+      </div>
+      <h3 id="helpModalTitle">Need Immediate Campus Assistance?</h3>
+      <p class="help-modal-desc">
+        Reach the right campus team directly for urgent electrical, water, lab, or Wi-Fi support.
+      </p>
+      <div class="help-contacts">
+        <div class="help-item">
+          <strong>⚡ Facilities & Electrical Desk</strong>
+          <span>Block A Ground Floor • Ext. 204</span>
+        </div>
+        <div class="help-item">
+          <strong>📶 IT & Campus Wi-Fi Support</strong>
+          <span>IT Wing, 2nd Floor • helpdesk@rcpit.ac.in</span>
+        </div>
+        <div class="help-item">
+          <strong>🛡️ Campus Security & Emergency</strong>
+          <span>Main Gate Control Room • 24/7 Active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="about.js"></script>
+</body>
+</html>
