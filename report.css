@@ -1,0 +1,83 @@
+/* =====================================================
+   EXACT MATCH TO nav.nav-capsule (456.85px x 53.6px)
+   ===================================================== */
+
+header.site-header {
+  position: sticky;
+  top: 14px;
+  z-index: 250;
+  padding: 12px 28px;
+}
+
+.navbar,
+header.site-header > .navbar-inner,
+header.site-header {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+header.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+nav.nav-capsule,
+.nav-pill,
+.nav-links {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 456.85px !important;
+  max-width: 100% !important;
+  height: 53.6px !important;
+  min-height: 53.6px !important;
+  padding: 7px 10px !important;
+  gap: 6px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid #F6DCE8 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(201, 47, 115, 0.06) !important;
+  flex: 0 0 auto !important;
+}
+
+nav.nav-capsule a.nav-link,
+.nav-pill a,
+.nav-links a {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  text-decoration: none !important;
+  color: #281922 !important;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+nav.nav-capsule a.nav-link:hover,
+.nav-pill a:hover,
+.nav-links a:hover {
+  color: #C92F73 !important;
+  background: #FFF1F7 !important;
+}
+
+nav.nav-capsule a.nav-link.active,
+.nav-pill a.active,
+.nav-pill a.active-link,
+.nav-links a.active,
+.nav-links a.active-link {
+  background: linear-gradient(135deg, #E83E8C, #C92F73) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 5px 14px rgba(232, 62, 140, 0.28) !important;
+}

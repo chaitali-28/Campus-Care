@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+
+        <div class="navbar">
+           <img class="logo" src="images/logo.png" alt="CampusPulse Logo">
+           <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="my-reports.html">Services</a>
+            <a href="login.html">Sign In</a>
+           </div>
+           <div class="btn">
+            <button type="button" id="getHelpBtn" onclick="openHelpModal(event)">Get Help</button>
+           </div>
+        </div>
+
+    </header>
+    <main>
+
+     <!-- Hero -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                ✦ Your Campus, Your Voice
+            </div>
+
+            <h1>
+                Make Your Campus Better.
+                <span>One Report at a Time.</span>
+            </h1>
+
+            <p>
+                Report campus issues, track their progress,
+                and connect with the right campus services, all in one place.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="login.html" class="primary-btn">Report an Issue →</a>
+                <a href="#" class="secondary-btn">Explore Services</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ........ Issue Categories Section ........ -->
+
+    <section class="categories scroll-reveal">
+
+        <div class="categories-heading">
+
+            <span class="section-label">REPORT BY CATEGORY</span>
+
+            <h2>
+                What's the Issue About?
+                <span>Pick a Category.</span>
+            </h2>
+
+            <p>
+                Choose the area where you noticed a problem
+                and start your report in seconds.
+            </p>
+
+        </div>
+
+
+        <div class="categories-container">
+
+            <!-- Category 1 -->
+            <a href="report-issue.html?category=water" class="category-tile water" data-category="water">
+                <div class="category-icon"><span>💧</span></div>
+                <h3>Water</h3>
+                <p class="category-desc">Leaks, no supply or unclean drinking water.</p>
+            </a>
+
+            <!-- Category 2 -->
+            <a href="report-issue.html?category=electricity" class="category-tile electricity" data-category="electricity">
+                <div class="category-icon"><span>⚡</span></div>
+                <h3>Electricity</h3>
+                <p class="category-desc">Power cuts, broken lights, faulty switches.</p>
+            </a>
+
+            <!-- Category 3 -->
+            <a href="report-issue.html?category=wifi" class="category-tile wifi" data-category="wifi">
+                <div class="category-icon"><span>📶</span></div>
+                <h3>Wi-Fi</h3>
+                <p class="category-desc">Slow, unstable or unavailable internet.</p>
+            </a>
+
+            <!-- Category 4 -->
+            <a href="report-issue.html?category=hostel" class="category-tile hostel" data-category="hostel">
+                <div class="category-icon"><span>🛏️</span></div>
+                <h3>Hostel</h3>
+                <p class="category-desc">Room, mess or facility problems in the hostel.</p>
+            </a>
+
+            <!-- Category 5 -->
+            <a href="report-issue.html?category=library" class="category-tile library" data-category="library">
+                <div class="category-icon"><span>📚</span></div>
+                <h3>Library</h3>
+                <p class="category-desc">Seating, noise, books or timing issues.</p>
+            </a>
+
+            <!-- Category 6 -->
+            <a href="report-issue.html?category=cleanliness" class="category-tile cleanliness" data-category="cleanliness">
+                <div class="category-icon"><span>🧹</span></div>
+                <h3>Cleanliness</h3>
+                <p class="category-desc">Dirty washrooms, garbage or unclean areas.</p>
+            </a>
+
+            <!-- Category 7 -->
+            <a href="report-issue.html?category=safety" class="category-tile safety" data-category="safety">
+                <div class="category-icon"><span>🛡️</span></div>
+                <h3>Safety</h3>
+                <p class="category-desc">Unsafe spots, damaged property or hazards.</p>
+            </a>
+
+            <!-- Category 8 -->
+            <a href="report-issue.html?category=other" class="category-tile other" data-category="other">
+                <div class="category-icon"><span>✨</span></div>
+                <h3>Other</h3>
+                <p class="category-desc">Anything else that needs attention.</p>
+            </a>
+
+        </div>
+
+
+        <!-- ........ Quick-Pick Panel ........ -->
+
+        <div class="quick-panel" id="quickPanel" aria-live="polite">
+
+            <div class="quick-panel-inner">
+
+                <div class="quick-panel-head">
+                    <h3 id="quickTitle">Common issues</h3>
+                    <button type="button" class="quick-close" id="quickClose" aria-label="Close panel">✕</button>
+                </div>
+
+                <p class="quick-hint">
+                    Pick the closest match and we will fill in your report for you.
+                </p>
+
+                <!-- Water -->
+                <div class="quick-group" data-category="water" data-title="Common water issues" hidden>
+                    <a href="report-issue.html?category=water&amp;issue=no-water-supply" class="quick-chip">No water supply</a>
+                    <a href="report-issue.html?category=water&amp;issue=leaking-tap-or-pipe" class="quick-chip">Leaking tap or pipe</a>
+                    <a href="report-issue.html?category=water&amp;issue=unclean-drinking-water" class="quick-chip">Unclean drinking water</a>
+                    <a href="report-issue.html?category=water&amp;issue=water-cooler-not-working" class="quick-chip">Water cooler not working</a>
+                    <a href="report-issue.html?category=water" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Electricity -->
+                <div class="quick-group" data-category="electricity" data-title="Common electricity issues" hidden>
+                    <a href="report-issue.html?category=electricity&amp;issue=power-cut" class="quick-chip">Power cut</a>
+                    <a href="report-issue.html?category=electricity&amp;issue=broken-light-or-fan" class="quick-chip">Broken light or fan</a>
+                    <a href="report-issue.html?category=electricity&amp;issue=faulty-switch-or-socket" class="quick-chip">Faulty switch or socket</a>
+                    <a href="report-issue.html?category=electricity&amp;issue=loose-or-sparking-wiring" class="quick-chip">Loose or sparking wiring</a>
+                    <a href="report-issue.html?category=electricity" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Wi-Fi -->
+                <div class="quick-group" data-category="wifi" data-title="Common Wi-Fi issues" hidden>
+                    <a href="report-issue.html?category=wifi&amp;issue=slow-internet" class="quick-chip">Slow internet</a>
+                    <a href="report-issue.html?category=wifi&amp;issue=keeps-disconnecting" class="quick-chip">Keeps disconnecting</a>
+                    <a href="report-issue.html?category=wifi&amp;issue=no-signal-in-my-area" class="quick-chip">No signal in my area</a>
+                    <a href="report-issue.html?category=wifi&amp;issue=cannot-log-in" class="quick-chip">Cannot log in</a>
+                    <a href="report-issue.html?category=wifi" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Hostel -->
+                <div class="quick-group" data-category="hostel" data-title="Common hostel issues" hidden>
+                    <a href="report-issue.html?category=hostel&amp;issue=room-maintenance" class="quick-chip">Room maintenance</a>
+                    <a href="report-issue.html?category=hostel&amp;issue=mess-food-quality" class="quick-chip">Mess food quality</a>
+                    <a href="report-issue.html?category=hostel&amp;issue=laundry-problem" class="quick-chip">Laundry problem</a>
+                    <a href="report-issue.html?category=hostel&amp;issue=noise-disturbance" class="quick-chip">Noise disturbance</a>
+                    <a href="report-issue.html?category=hostel" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Library -->
+                <div class="quick-group" data-category="library" data-title="Common library issues" hidden>
+                    <a href="report-issue.html?category=library&amp;issue=no-seating-available" class="quick-chip">No seating available</a>
+                    <a href="report-issue.html?category=library&amp;issue=too-much-noise" class="quick-chip">Too much noise</a>
+                    <a href="report-issue.html?category=library&amp;issue=missing-or-damaged-books" class="quick-chip">Missing or damaged books</a>
+                    <a href="report-issue.html?category=library&amp;issue=timing-problem" class="quick-chip">Timing problem</a>
+                    <a href="report-issue.html?category=library" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Cleanliness -->
+                <div class="quick-group" data-category="cleanliness" data-title="Common cleanliness issues" hidden>
+                    <a href="report-issue.html?category=cleanliness&amp;issue=dirty-washroom" class="quick-chip">Dirty washroom</a>
+                    <a href="report-issue.html?category=cleanliness&amp;issue=garbage-not-cleared" class="quick-chip">Garbage not cleared</a>
+                    <a href="report-issue.html?category=cleanliness&amp;issue=unclean-classroom" class="quick-chip">Unclean classroom</a>
+                    <a href="report-issue.html?category=cleanliness&amp;issue=pest-problem" class="quick-chip">Pest problem</a>
+                    <a href="report-issue.html?category=cleanliness" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Safety -->
+                <div class="quick-group" data-category="safety" data-title="Common safety issues" hidden>
+                    <a href="report-issue.html?category=safety&amp;issue=poor-lighting-at-night" class="quick-chip">Poor lighting at night</a>
+                    <a href="report-issue.html?category=safety&amp;issue=damaged-property" class="quick-chip">Damaged property</a>
+                    <a href="report-issue.html?category=safety&amp;issue=unsafe-area" class="quick-chip">Unsafe area</a>
+                    <a href="report-issue.html?category=safety&amp;issue=fire-safety-concern" class="quick-chip">Fire safety concern</a>
+                    <a href="report-issue.html?category=safety" class="quick-chip quick-chip-other">Something else →</a>
+                </div>
+
+                <!-- Other -->
+                <div class="quick-group" data-category="other" data-title="Other issues" hidden>
+                    <a href="report-issue.html?category=other&amp;issue=parking-problem" class="quick-chip">Parking problem</a>
+                    <a href="report-issue.html?category=other&amp;issue=classroom-equipment" class="quick-chip">Classroom equipment</a>
+                    <a href="report-issue.html?category=other" class="quick-chip quick-chip-other">Describe your issue →</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+<!-- ........ How It Works Section ........ -->
+
+<section class="how-it-works">
+
+    <!-- Section Heading -->
+    <div class="how-heading">
+
+        <span class="section-label scroll-item">
+            HOW CAMPUSPULSE WORKS
+        </span>
+
+        <h2 class="scroll-item">
+            From Reporting
+            <span>to Resolution.</span>
+        </h2>
+
+        <p class="scroll-item">
+            A simple step-by-step process to report campus issues
+            and keep track of what happens next.
+        </p>
+
+    </div>
+
+
+    <!-- Steps -->
+    <div class="steps-container">
+
+        <!-- Step 1 -->
+        <div class="step-card scroll-item">
+
+            <div class="step-number">
+                01
+            </div>
+
+            <div class="step-icon">
+                📝
+            </div>
+
+            <h3>Report an Issue</h3>
+
+            <p>
+                Tell us about a problem you noticed
+                around your campus.
+            </p>
+
+        </div>
+
+
+        <!-- Step 2 -->
+        <div class="step-card scroll-item">
+
+            <div class="step-number">
+                02
+            </div>
+
+            <div class="step-icon">
+                📋
+            </div>
+
+            <h3>Add Details</h3>
+
+            <p>
+                Provide useful information such as
+                location, description, and images.
+            </p>
+
+        </div>
+
+
+        <!-- Step 3 -->
+        <div class="step-card scroll-item">
+
+            <div class="step-number">
+                03
+            </div>
+
+            <div class="step-icon">
+                🔍
+            </div>
+
+            <h3>Track Progress</h3>
+
+            <p>
+                Follow your report and see how its
+                status changes over time.
+            </p>
+
+        </div>
+
+
+        <!-- Step 4 -->
+        <div class="step-card scroll-item">
+
+            <div class="step-number">
+                04
+            </div>
+
+            <div class="step-icon">
+                ✅
+            </div>
+
+            <h3>Issue Resolved</h3>
+
+            <p>
+                Get updates when the reported issue
+                has been addressed.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ........ CampusPulse At A Glance Section ........ -->
+
+<section class="campus-stats">
+
+<div class="stats-heading scroll-stat">
+
+    <span class="section-label">
+        CAMPUSPULSE AT A GLANCE
+    </span>
+
+    <h2>
+        A Better View of
+        <span>Campus Issues.</span>
+    </h2>
+
+    <p>
+        Keep track of campus issues and understand
+        what is happening at a glance.
+    </p>
+
+</div>
+
+
+<div class="stats-container">
+
+    <!-- Stat 1 -->
+    <div class="stat-card scroll-stat-card">
+
+        <h3>120+</h3>
+
+        <p>Reports</p>
+
+    </div>
+
+
+    <!-- Stat 2 -->
+    <div class="stat-card scroll-stat-card">
+
+        <h3>85+</h3>
+
+        <p>Resolved</p>
+
+    </div>
+
+
+    <!-- Stat 3 -->
+    <div class="stat-card scroll-stat-card">
+
+        <h3>40+</h3>
+
+        <p>Services</p>
+
+    </div>
+
+</div>
+</section>
+
+</main>
+
+<!-- ........ Footer ........ -->
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <!-- Brand -->
+        <div class="footer-brand">
+
+            <h2>Campus<span>Pulse</span></h2>
+
+            <p>
+                Making campus issues easier to report,
+                track, and resolve.
+            </p>
+
+        </div>
+
+
+        <!-- CampusPulse -->
+        <div class="footer-column">
+
+            <h3>CAMPUSPULSE</h3>
+
+            <a href="about.html">About Us</a>
+            <a href="#">How It Works</a>
+            <a href="about.html#pillars">Our Purpose</a>
+
+        </div>
+
+
+        <!-- Platform -->
+        <div class="footer-column">
+
+            <h3>PLATFORM</h3>
+
+            <a href="#">Home</a>
+            <a href="report-issue.html">Report Issue</a>
+            <a href="my-reports.html">My Reports</a>
+
+        </div>
+
+
+        <!-- Support -->
+        <div class="footer-column">
+
+            <h3>SUPPORT</h3>
+
+            <a href="#help" onclick="openHelpModal(event)">Get Help</a>
+            <a href="#">Contact Us</a>
+            <a href="#">FAQs</a>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+        <p>
+            © 2026 CampusPulse. All rights reserved.
+        </p>
+
+        <p>
+            Built for a better campus experience.
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- Quick Campus Help Modal (Triggered by "Get Help" button) -->
+<div class="help-modal-overlay" id="helpModal" onclick="handleHelpBackdrop(event)">
+  <div class="help-modal-card" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="help-modal-header">
+      <span class="eyebrow-pill">CAMPUS SUPPORT DESK</span>
+      <button type="button" class="close-modal-btn" aria-label="Close help dialog" onclick="closeHelpModal()">
+        ×
+      </button>
+    </div>
+    <h3 id="helpModalTitle">Need Immediate Campus Assistance?</h3>
+    <p class="help-modal-desc">
+      Reach the right campus team directly for urgent electrical, water, lab, or Wi-Fi support.
+    </p>
+    <div class="help-contacts">
+      <div class="help-item">
+        <strong>⚡ Facilities & Electrical Desk</strong>
+        <span>Block A Ground Floor • Ext. 204</span>
+      </div>
+      <div class="help-item">
+        <strong>📶 IT & Campus Wi-Fi Support</strong>
+        <span>IT Wing, 2nd Floor • helpdesk@rcpit.ac.in</span>
+      </div>
+      <div class="help-item">
+        <strong>🛡️ Campus Security & Emergency</strong>
+        <span>Main Gate Control Room • 24/7 Active</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — Campus Pass</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <!-- Subtle ambient blush background orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <main class="auth-shell">
+    <!-- Left Column: Interactive Auth Card -->
+    <section class="auth-card" aria-label="CampusPulse Authentication">
+      <div class="brand-row">
+        <a href="index.html" class="brand-home-link" aria-label="CampusPulse Home">
+          <img
+            src="images/logo.png"
+            alt="CampusPulse Logo"
+            class="auth-logo-img"
+            onerror="this.style.display='none'; document.getElementById('authLogoFallback').style.display='inline-flex';"
+          />
+          <span id="authLogoFallback" class="brand-name" style="display: none;">CampusPulse</span>
+        </a>
+        <span class="brand-tag">Living Campus Hub</span>
+      </div>
+
+      <h1 class="auth-title" id="authTitle">Welcome back to campus</h1>
+      <p class="auth-subtitle" id="authSubtitle">
+        Sign in to track live issue progress, upvote shared campus fixes, and stay in the loop.
+      </p>
+
+      <!-- Sign In / Sign Up Tab Switcher -->
+      <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
+        <span class="auth-tab-slider" id="authTabSlider" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="auth-tab active"
+          data-auth-tab="login"
+          role="tab"
+          aria-selected="true"
+          onclick="setAuthTab('login')"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          class="auth-tab"
+          data-auth-tab="signup"
+          role="tab"
+          aria-selected="false"
+          onclick="setAuthTab('signup')"
+        >
+          Create Pass (Sign Up)
+        </button>
+      </div>
+
+      <!-- Role Switcher (Student / Coordinator) -->
+      <div class="mode-switch" role="group" aria-label="Pass role">
+        <span class="mode-slider" id="modeSlider" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="mode-btn active"
+          data-mode="student"
+          onclick="setLoginMode('student')"
+        >
+          Student Pass
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          data-mode="faculty"
+          onclick="setLoginMode('faculty')"
+        >
+          Campus Coordinator
+        </button>
+      </div>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="studentName">Full Name</label>
+          <input
+            type="text"
+            id="studentName"
+            name="studentName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          />
+          <small class="error-msg" id="nameError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="campusEmail">Campus Email or ID</label>
+          <input
+            type="text"
+            id="campusEmail"
+            name="campusEmail"
+            placeholder="name@rcpit.ac.in or student ID"
+            autocomplete="username"
+            required
+          />
+          <small class="error-msg" id="emailError"></small>
+        </div>
+
+        <!-- Shown only during Student Sign Up -->
+        <div class="form-group signup-only" id="branchGroup" style="display: none;">
+          <label for="branchInput">Branch / Division (Optional)</label>
+          <input
+            type="text"
+            id="branchInput"
+            name="branch"
+            placeholder="e.g., Computer Engineering • CO-A"
+          />
+          <small class="error-msg" id="branchError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Access Key / Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="passwordInput"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="toggle-pass-btn"
+              id="togglePassBtn"
+              aria-label="Show or hide password"
+              onclick="togglePasswordVisibility()"
+            >
+              Show
+            </button>
+          </div>
+          <small class="error-msg" id="passwordError"></small>
+        </div>
+
+        <!-- Shown only during Student Sign Up -->
+        <div class="form-group signup-only" id="confirmPasswordGroup" style="display: none;">
+          <label for="confirmPasswordInput">Confirm Access Key</label>
+          <input
+            type="password"
+            id="confirmPasswordInput"
+            name="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          />
+          <small class="error-msg" id="confirmPasswordError"></small>
+        </div>
+
+        <div class="form-meta">
+          <label class="remember-check">
+            <input type="checkbox" id="rememberSession" checked />
+            <span>Keep my campus pass active</span>
+          </label>
+          <a href="index.html" class="inline-link">Back to Home →</a>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="submitBtnText">Enter CampusPulse</span>
+          <span class="btn-arrow" aria-hidden="true">✦</span>
+        </button>
+
+        <div class="status-banner" id="authStatus" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- Right Column: Interactive Floating Campus Pass Showcase -->
+    <aside class="showcase-panel" aria-label="Campus Pulse Live Preview">
+      <div class="floating-pass" id="floatingPass">
+        <div class="pass-top">
+          <span class="pass-badge" id="passRoleBadge">STUDENT PASS</span>
+          <span class="pass-live"><i aria-hidden="true"></i> LIVE</span>
+        </div>
+
+        <div class="pass-identity">
+          <div class="pass-avatar" id="passAvatar">C</div>
+          <div>
+            <h2 class="pass-user-name" id="passUserName">Campus Member</h2>
+            <p class="pass-user-sub" id="passUserSub">Computer Engineering • CO-A</p>
+          </div>
+        </div>
+
+        <div class="pass-metrics">
+          <div class="metric-pill">
+            <strong>98%</strong>
+            <span>Pulse Active</span>
+          </div>
+          <div class="metric-pill">
+            <strong>3-Step</strong>
+            <span>Live Tracker</span>
+          </div>
+          <div class="metric-pill">
+            <strong>Instant</strong>
+            <span>Status Alerts</span>
+          </div>
+        </div>
+
+        <div class="pass-footer-note">
+          Every report moves from <strong>Submitted</strong> → <strong>In Progress</strong> → <strong>Resolved</strong> with full transparency.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>

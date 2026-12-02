@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report an Issue | CampusPulse</title>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="report.css">
+    <!-- Report Page Specific Fixes -->
+    <style>
+        /* Reset page spacing */
+        html,
+        body.report-page {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+            min-height: 100vh;
+            background: #FFF7FA !important;
+            background-image: none !important;
+                        overflow-x: clip;
+        }
+
+        /* Remove homepage background effects */
+        body.report-page::before,
+        body.report-page::after {
+            display: none !important;
+            background-image: none !important;
+        }
+
+        /* Navbar: same width and centering as the page content */
+        body.report-page > header.site-header {
+            position: static !important;
+            top: auto !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            transform: none !important;
+            width: 90%;
+            max-width: 1450px;
+            min-height: 75px;
+            box-sizing: border-box;
+        }
+
+        /* Keep navbar children aligned */
+        body.report-page .site-header .logo,
+        body.report-page .site-header .nav-capsule,
+        body.report-page .site-header .help-btn {
+            margin-top: 0 !important;
+        }
+
+        /* Independent report page background */
+        body.report-page main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+            background: #FFF7FA !important;
+        }
+
+               /* Section: only vertical spacing, no side padding */
+        body.report-page .report-issue {
+            margin: 0 !important;
+            padding: 40px 0 80px !important;
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+
+        /* Container: same edges as the navbar.
+           Left column = narrow form, right column = illustration */
+        body.report-page .report-container {
+            width: 90% !important;
+            max-width: 1450px !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            box-sizing: border-box;
+            display: grid !important;
+            grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+            column-gap: 80px;
+            align-items: start;
+        }
+
+        /* Left column: heading and form (narrow) */
+        body.report-page .report-content {
+            width: 100% !important;
+            max-width: 560px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box;
+        }
+
+        body.report-page .report-form {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box;
+        }
+
+        /* Right column: illustration stays fixed while the form scrolls */
+        body.report-page .report-visual {
+            position: sticky;
+            top: 60px;
+            align-self: start;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+       
+
+
+        /* body.report-page .report-visual img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            max-height: none;
+            transform: none;
+        } */
+
+
+
+               body.report-page .report-visual img {
+            width: 100%;
+            max-width: none;
+            height: auto;
+            max-height: none;
+            transform: scale(1.8);
+            transform-origin: center;
+            pointer-events: none;
+            clip-path: inset(25% 0 25% 10%);
+        }
+
+
+
+        /* Tablet and mobile: stack the columns */
+        @media (max-width: 900px) {
+            body.report-page .report-container {
+                grid-template-columns: 1fr;
+                row-gap: 40px;
+            }
+
+            body.report-page .report-content {
+                max-width: 100% !important;
+            }
+
+            body.report-page .report-visual {
+                position: static;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body.report-page > header.site-header,
+            body.report-page .report-container {
+                width: 94% !important;
+            }
+        }
+    
+    </style>
+
+</head>
+
+<body class="report-page">
+
+    <!-- =====================================
+         NAVIGATION BAR
+    ====================================== -->
+
+    <header class="site-header">
+
+        <!-- Website Logo -->
+        <a href="index.html" class="logo">
+            <img
+                src="images/logo.png"
+                alt="CampusPulse Logo"
+            >
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="nav-capsule">
+
+            <a href="index.html" class="nav-link">
+                Home
+            </a>
+
+            <a href="report-issue.html" class="nav-link active">
+                Report Issue
+            </a>
+
+            <a href="my-reports.html" class="nav-link">
+                My Reports
+            </a>
+
+           
+
+        </nav>
+
+        
+
+
+
+<!-- Profile Trigger Button (Replaces "Get Help") -->
+<div class="profile-wrapper">
+  <button class="profile-badge" id="profileBtn" onclick="toggleProfileMenu()" title="Open Student Profile">
+    <span class="avatar-circle" id="userInitial">C</span>
+    <!-- Clean inline SVG person icon -->
+    <svg class="person-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+      <circle cx="12" cy="7" r="4"></circle>
+    </svg>
+  </button>
+
+  <!-- Optional Dropdown Preview when clicked -->
+  <!-- <div class="profile-dropdown" id="profileDropdown">
+    <div class="dropdown-header">
+      <strong id="studentFullName">Student Name</strong>
+      <small id="studentEmail">student@college.edu</small>
+    </div>
+    <hr>
+    <a href="profile.html">View Full Profile</a>
+    <a href="my-reports.html">My Submitted Issues</a>
+    <a href="login.html" class="logout-link">Sign Out</a>
+  </div> -->
+
+<div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-header">
+          <strong id="studentFullName">Chaitali Pardeshi</strong>
+          <small id="studentEmail">student@college.edu</small>
+        </div>
+        <hr>
+        <a href="profile.html">View Full Profile</a>
+        <a href="my-reports.html">My Submitted Issues</a>
+        <a href="login.html" class="logout-link">Sign Out</a>
+      </div>
+
+
+</div>
+
+
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN REPORT CONTENT
+    ====================================== -->
+
+    <main>
+
+        <section class="report-issue">
+
+            <div class="report-container">
+
+
+                <!-- =================================
+                     LEFT SIDE: REPORT FORM
+                ================================== -->
+
+                <div class="report-content">
+
+                    <!-- Page Heading -->
+                    <div class="report-heading">
+
+                        <span class="section-label">
+                            REPORT AN ISSUE
+                        </span>
+
+                        <h1>
+                            Tell Us About a
+                            <span>Campus Problem.</span>
+                        </h1>
+
+                        <p>
+                            Help us understand the issue so it can be
+                            tracked and resolved.
+                        </p>
+
+                    </div>
+
+
+                    <!-- =================================
+                         REPORT FORM
+                    ================================== -->
+
+                    <form class="report-form">
+
+                        <!-- Issue Title -->
+                        <div class="form-group">
+
+                            <label for="issue-title">
+                                Issue Title
+                            </label>
+
+                            <input
+                                type="text"
+                                id="issue-title"
+                                placeholder="e.g. Broken classroom light"
+                            >
+
+                        </div>
+
+
+                        <!-- Category Selection -->
+                        <div class="form-group">
+
+                            <span class="group-title">
+                                Category
+                            </span>
+
+                            <div class="option-grid">
+
+                                <!-- Electrical -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="electrical"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">⚡</span>
+                                        Electrical
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Water -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="water"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">💧</span>
+                                        Water
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Cleanliness -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="cleanliness"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">🧹</span>
+                                        Cleanliness
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Furniture -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="furniture"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">🪑</span>
+                                        Furniture
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Wi-Fi -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="internet"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">📶</span>
+                                        Wi-Fi
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Other -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="category"
+                                        value="other"
+                                    >
+
+                                    <span class="option-box">
+                                        <span class="option-icon">➕</span>
+                                        Other
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Other Category Field -->
+                        <div
+                            class="form-group other-field"
+                            id="other-field"
+                        >
+
+                            <label for="other-category">
+                                Please specify the category
+                            </label>
+
+                            <input
+                                type="text"
+                                id="other-category"
+                                name="other-category"
+                                placeholder="e.g. Broken window latch"
+                            >
+
+                        </div>
+
+
+                        <!-- Location -->
+                        <div class="form-group">
+
+                            <label for="location">
+                                Location
+                            </label>
+
+                            <input
+                                type="text"
+                                id="location"
+                                placeholder="e.g. Computer Lab 2"
+                            >
+
+                        </div>
+
+
+                        <!-- Description -->
+                        <div class="form-group">
+
+                            <label for="description">
+                                Description
+                            </label>
+
+                            <textarea
+                                id="description"
+                                rows="5"
+                                placeholder="Describe the issue..."
+                            ></textarea>
+
+                        </div>
+
+
+                        <!-- Priority Selection -->
+                        <div class="form-group">
+
+                            <span class="group-title">
+                                Priority
+                            </span>
+
+                            <div class="option-grid">
+
+                                <!-- Low -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="priority"
+                                        value="low"
+                                    >
+
+                                    <span class="option-box">
+                                        Low
+                                    </span>
+
+                                </label>
+
+
+                                <!-- Medium -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="priority"
+                                        value="medium"
+                                    >
+
+                                    <span class="option-box">
+                                        Medium
+                                    </span>
+
+                                </label>
+
+
+                                <!-- High -->
+                                <label class="option-card">
+
+                                    <input
+                                        type="radio"
+                                        name="priority"
+                                        value="high"
+                                    >
+
+                                    <span class="option-box">
+                                        High
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Submit Button -->
+                        <button type="submit">
+                            Submit Report
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- =================================
+                     RIGHT SIDE: ILLUSTRATION
+                ================================== -->
+
+                <div class="report-visual">
+
+                    <img
+                        src="images/report-girl.png"
+                        alt="Student reporting a campus issue"
+                    >
+
+                    <div class="report-message">
+
+                        <span>✓</span>
+
+                        Every report helps improve your campus.
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="report.js"></script>
+
+</body>
+
+</html>

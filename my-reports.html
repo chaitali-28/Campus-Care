@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Reports | CampusPulse</title>
+  
+ 
+<link rel="stylesheet" href="style.css" />
+
+<!-- My Reports Page Specific CSS -->
+<link rel="stylesheet" href="my-reports.css" />
+
+<!-- Timeline layout: cards on the left, girl stays on the right -->
+
+
+</head>
+<body class="reports-page">
+
+  <!-- NAVBAR -->
+  <header class="site-header">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="CampusPulse Logo">
+    </a>
+
+    <nav class="nav-capsule">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="report-issue.html" class="nav-link">Report Issue</a>
+      <a href="my-reports.html" class="nav-link active">My Reports</a>
+      
+    </nav>
+
+    <div class="profile-wrapper">
+      <button class="profile-badge" id="profileBtn" onclick="toggleProfileMenu()" title="Open Student Profile">
+        <span class="avatar-circle" id="userInitial">C</span>
+        <svg class="person-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-header">
+          <strong id="studentFullName">Chaitali Pardeshi</strong>
+          <small id="studentEmail">student@college.edu</small>
+        </div>
+        <hr>
+        <a href="profile.html">View Full Profile</a>
+        <a href="my-reports.html">My Submitted Issues</a>
+        <a href="login.html" class="logout-link">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="reports-container">
+    <div class="page-top">
+      <div>
+        <div class="eyebrow">ISSUE TRACKING</div>
+        <h1 class="page-title">My Submitted <span>Reports.</span></h1>
+      </div>
+      <a href="report-issue.html" class="cta-btn">+ New Issue</a>
+    </div>
+
+
+
+<!-- =====================================
+     CAMPUSPULSE SMART SUMMARY DASHBOARD
+===================================== -->
+
+<section class="summary-section">
+
+    <div class="summary-heading">
+        <div>
+            <h2>Your Issue Overview</h2>
+            <p>Track your campus reports at a glance.</p>
+        </div>
+
+        <span class="live-indicator">
+            <span class="live-dot"></span>
+            Live Overview
+        </span>
+    </div>
+
+    <div class="summary-grid">
+
+        <!-- CARD 1: TOTAL REPORTS -->
+        <div class="summary-card total-card">
+
+            <div class="summary-card-top">
+                <div class="summary-icon">
+                    📋
+                </div>
+                <span class="summary-label">ALL REPORTS</span>
+            </div>
+
+            <div class="summary-number"
+                 id="totalReports"
+                 data-target="0">0</div>
+
+            <h3>Total Reports</h3>
+
+            <p class="summary-description">
+                All your submitted campus issues
+            </p>
+
+            <div class="summary-progress">
+                <div class="summary-progress-fill total-fill"></div>
+            </div>
+
+        </div>
+
+
+        <!-- CARD 2: PENDING -->
+        <div class="summary-card pending-card">
+
+            <div class="summary-card-top">
+                <div class="summary-icon">
+                    ⏳
+                </div>
+                <span class="summary-label">WAITING</span>
+            </div>
+
+            <div class="summary-number"
+                 id="pendingReports"
+                 data-target="0">0</div>
+
+            <h3>Pending</h3>
+
+            <p class="summary-description">
+                Waiting for attention
+            </p>
+
+            <div class="summary-progress">
+                <div class="summary-progress-fill pending-fill"
+                     id="pendingProgress"></div>
+            </div>
+
+        </div>
+
+
+        <!-- CARD 3: IN PROGRESS -->
+        <div class="summary-card progress-card">
+
+            <div class="summary-card-top">
+                <div class="summary-icon">
+                    ⚙️
+                </div>
+                <span class="summary-label">ONGOING</span>
+            </div>
+
+            <div class="summary-number"
+                 id="progressReports"
+                 data-target="0">0</div>
+
+            <h3>In Progress</h3>
+
+            <p class="summary-description">
+                Currently being handled
+            </p>
+
+            <div class="summary-progress">
+                <div class="summary-progress-fill progress-fill"
+                     id="progressBar"></div>
+            </div>
+
+        </div>
+
+
+        <!-- CARD 4: RESOLVED -->
+        <div class="summary-card resolved-card">
+
+            <div class="summary-card-top">
+                <div class="summary-icon">
+                    ✓
+                </div>
+                <span class="summary-label">COMPLETED</span>
+            </div>
+
+            <div class="summary-number"
+                 id="resolvedReports"
+                 data-target="0">0</div>
+
+            <h3>Resolved</h3>
+
+            <p class="summary-description">
+                Successfully completed issues
+            </p>
+
+            <div class="summary-progress">
+                <div class="summary-progress-fill resolved-fill"
+                     id="resolvedProgress"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- END SMART SUMMARY DASHBOARD -->
+
+
+    
+
+
+<!-- =====================================
+     CAMPUSPULSE SMART FILTER TOOLBAR
+===================================== -->
+
+<section class="report-toolbar">
+
+    <!-- LEFT SIDE: FILTER BUTTONS -->
+
+    <div class="filter-bar">
+
+        <button class="filter-btn active"
+                onclick="filterReports('All', this)">
+            All Reports
+        </button>
+
+        <button class="filter-btn"
+                onclick="filterReports('Pending', this)">
+            Pending
+        </button>
+
+        <button class="filter-btn"
+                onclick="filterReports('In Progress', this)">
+            In Progress
+        </button>
+
+        <button class="filter-btn"
+                onclick="filterReports('Resolved', this)">
+            Resolved
+        </button>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: SEARCH AND SORT -->
+
+    <div class="report-tools">
+
+        <!-- SEARCH BOX -->
+
+        <div class="report-search">
+
+            <svg viewBox="0 0 24 24"
+                 width="19"
+                 height="19"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 4 4"></path>
+
+            </svg>
+
+            <input
+                type="search"
+                id="reportSearch"
+                placeholder="Search reports..."
+                aria-label="Search reports"
+            >
+
+        </div>
+
+
+        <!-- SORT DROPDOWN -->
+
+        <div class="report-sort">
+
+            <svg viewBox="0 0 24 24"
+                 width="17"
+                 height="17"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+
+                <path d="M4 7h16"></path>
+                <path d="M7 12h10"></path>
+                <path d="M10 17h4"></path>
+
+            </svg>
+
+            <select id="sortReports"
+                    aria-label="Sort reports">
+
+                <option value="newest">Newest First</option>
+
+                <option value="oldest">Oldest First</option>
+
+                <option value="az">Title: A to Z</option>
+
+                <option value="za">Title: Z to A</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================
+     REPORT TIMELINE
+===================================== -->
+
+<div class="reports-grid" id="reportsGrid"></div>
+
+
+
+
+
+<!-- Report Details Modal -->
+<div id="detailsModal" class="modal-overlay" onclick="handleBackdropClick(event)">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <span id="modalTicketId" class="ticket-badge">#CMP-101</span>
+        <h3 id="modalTitle" class="modal-title">Issue Title</h3>
+      </div>
+      <button class="modal-close" onclick="closeDetailsModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <!-- 3-Step Status Tracker -->
+    <div class="status-tracker">
+      <div class="tracker-step" id="step-submitted">
+        <div class="step-dot">1</div>
+        <span>Submitted</span>
+      </div>
+      <div class="tracker-line" id="line-1"></div>
+      <div class="tracker-step" id="step-progress">
+        <div class="step-dot">2</div>
+        <span>In Progress</span>
+      </div>
+      <div class="tracker-line" id="line-2"></div>
+      <div class="tracker-step" id="step-resolved">
+        <div class="step-dot">3</div>
+        <span>Resolved</span>
+      </div>
+    </div>
+
+    <!-- Report Metadata -->
+    <div class="modal-meta">
+      <div><strong>Category:</strong> <span id="modalCategory">-</span></div>
+      <div><strong>Location:</strong> <span id="modalLocation">-</span></div>
+      <div><strong>Submitted On:</strong> <span id="modalDate">-</span></div>
+      <div><strong>Current Status:</strong> <span id="modalStatus">-</span></div>
+    </div>
+
+    <!-- Full Description -->
+    <div class="modal-body">
+      <label>Full Description</label>
+      <p id="modalDescription">Detailed issue text appears here.</p>
+    </div>
+
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn-secondary" onclick="closeDetailsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+
+
+    
+
+
+
+
+  
+
+<!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script src="my-reports.js"></script>
+
+</body>
+</html>
