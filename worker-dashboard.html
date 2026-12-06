@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="CampusPulse Worker Dashboard - View your assigned campus complaints and update task progress."
+  >
+  <title>Worker Dashboard | CampusPulse</title>
+
+  <link rel="stylesheet" href="worker-dashboard.css">
+</head>
+<body class="worker-page">
+
+  <!-- =========================
+       NAVIGATION BAR
+  ========================== -->
+  <header class="site-header worker-header">
+    <a href="index.html" class="logo worker-logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('workerLogoFallback').style.display='inline-flex';"
+      >
+      <span id="workerLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+   <nav class="nav-capsule worker-nav" aria-label="Main navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="#myAssignedComplaints" class="nav-link">My Tasks</a>
+      <a href="worker-dashboard.html" class="nav-link active" aria-current="page">
+        Worker Dashboard
+      </a>
+    </nav>
+
+    <div class="profile-wrapper worker-profile">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Worker Profile"
+        aria-label="Open Worker Profile"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="userInitial">W</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="workerProfileName">Worker</strong>
+          <small id="workerProfileTrade">Assigned Staff</small>
+        </div>
+        <hr>
+        <a href="wo.html" role="menuitem">My Profile</a>
+        <a href="setting.html" role="menuitem">Settings</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN WORKER CONTENT
+  ========================== -->
+  <main class="worker-container">
+    <section class="page-header" aria-labelledby="workerPageTitle">
+      <div class="page-header-content">
+        <span class="page-eyebrow">FIELD OPERATIONS</span>
+        <h1 class="page-title" id="workerPageTitle">
+          Worker <span>Dashboard.</span>
+        </h1>
+        <p class="page-subtitle" id="workerPageSubtitle">
+          View complaints assigned to you, update task status, and mark fixes resolved.
+        </p>
+      </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="summary-section" aria-labelledby="workerSummaryTitle">
+      <div class="summary-heading">
+        <div>
+          <h2 id="workerSummaryTitle">Task Overview</h2>
+          <p>Live count of complaints assigned to your account.</p>
+        </div>
+      </div>
+
+      
+
+
+
+      <div class="summary-grid">
+        <article class="summary-card total-card tilt-card anim-item" style="--delay: 0.14s;">
+          <div class="summary-card-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+                <line x1="8" y1="8" x2="16" y2="8"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+                <line x1="8" y1="16" x2="13" y2="16"></line>
+              </svg>
+            </span>
+            <span class="summary-label">ASSIGNED</span>
+          </div>
+          <div class="summary-number" id="workerTotalTasks">0</div>
+          <h3>Total Assigned</h3>
+          <p class="summary-description">Complaints assigned to you</p>
+        </article>
+
+        <article class="summary-card pending-card tilt-card anim-item" style="--delay: 0.18s;">
+          <div class="summary-card-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+            </span>
+            <span class="summary-label">PENDING</span>
+          </div>
+          <div class="summary-number" id="workerPendingTasks">0</div>
+          <h3>Pending</h3>
+          <p class="summary-description">Awaiting start</p>
+        </article>
+
+        <article class="summary-card progress-card tilt-card anim-item" style="--delay: 0.22s;">
+          <div class="summary-card-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+            </span>
+            <span class="summary-label">IN PROGRESS</span>
+          </div>
+          <div class="summary-number" id="workerProgressTasks">0</div>
+          <h3>In Progress</h3>
+          <p class="summary-description">Currently being fixed</p>
+        </article>
+
+        <article class="summary-card resolved-card tilt-card anim-item" style="--delay: 0.26s;">
+          <div class="summary-card-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </span>
+            <span class="summary-label">RESOLVED</span>
+          </div>
+          <div class="summary-number" id="workerResolvedTasks">0</div>
+          <h3>Resolved</h3>
+          <p class="summary-description">Completed tasks</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="worker-toolbar" aria-label="Task filters">
+      <div class="filter-group">
+        <span class="filter-group-label">Status</span>
+        <div class="filter-bar" role="group" aria-label="Filter assigned tasks by status">
+          <button type="button" class="filter-btn active" onclick="filterWorkerTasks('All', this)">
+            All
+          </button>
+          <button type="button" class="filter-btn" onclick="filterWorkerTasks('Pending', this)">
+            Pending
+          </button>
+          <button type="button" class="filter-btn" onclick="filterWorkerTasks('In Progress', this)">
+            In Progress
+          </button>
+          <button type="button" class="filter-btn" onclick="filterWorkerTasks('Resolved', this)">
+            Resolved
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-group search-group">
+        <label class="filter-group-label" for="workerTaskSearch">Search Tasks</label>
+        <div class="report-search">
+          <input
+            type="search"
+            id="workerTaskSearch"
+            placeholder="Search by ticket ID, issue title, or location..."
+            oninput="renderWorkerTasks()"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Assigned Complaints Grid -->
+    <!-- Assigned Complaints Grid -->
+    <section class="tasks-section" id="myAssignedComplaints" aria-labelledby="assignedTasksHeading">
+      <div class="section-header">
+        <h2 id="assignedTasksHeading">My Assigned Complaints</h2>
+        <p>Update progress as you inspect and resolve each campus issue assigned to you.</p>
+      </div>
+
+      <div class="tasks-grid" id="workerTasksGrid" aria-live="polite">
+        <!-- Populated by worker-dashboard.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Task Details Modal -->
+  <div
+    id="workerTaskModal"
+    class="modal-overlay"
+    onclick="handleWorkerModalBackdrop(event)"
+  >
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="workerModalTitle">
+      <div class="modal-header">
+        <div>
+          <span id="workerModalTicketId" class="ticket-badge">#CMP-1045</span>
+          <h3 id="workerModalTitle" class="modal-title">Issue Title</h3>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          onclick="closeWorkerTaskModal()"
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-meta">
+        <div><strong>Category:</strong> <span id="workerModalCategory">-</span></div>
+        <div><strong>Location:</strong> <span id="workerModalLocation">-</span></div>
+        <div><strong>Date:</strong> <span id="workerModalDate">-</span></div>
+        <div><strong>Priority:</strong> <span id="workerModalPriority">-</span></div>
+        <div><strong>Assigned Worker:</strong> <span id="workerModalAssignee">-</span></div>
+        <div><strong>Status:</strong> <span id="workerModalStatus">-</span></div>
+      </div>
+
+      <div class="modal-body">
+        <span class="modal-label">Description</span>
+        <p id="workerModalDescription">-</p>
+      </div>
+
+      <div class="modal-actions">
+        <label for="workerModalStatusSelect">Update Task Status</label>
+        <select
+          id="workerModalStatusSelect"
+          class="status-select"
+          onchange="updateWorkerTaskStatus(activeModalTaskId, this.value)"
+        >
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeWorkerTaskModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="workerToast" class="toast" aria-live="polite" aria-atomic="true">
+    <div class="toast-content">
+      <span id="workerToastMessage">Updated.</span>
+    </div>
+  </div>
+
+  <script src="worker-dashboard.js"></script>
+</body>
+</html>

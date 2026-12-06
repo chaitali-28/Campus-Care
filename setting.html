@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="CampusPulse Settings — Manage notifications, dashboard behavior, security, and local preferences across all roles."
+  />
+  <title>Settings | CampusPulse</title>
+  <link rel="stylesheet" href="setting.css" />
+</head>
+<body class="settings-page">
+  <!-- Ambient Blush Orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- =========================
+       SHARED NAVIGATION BAR
+  ========================== -->
+  <header class="site-header settings-header">
+    <a href="index.html" class="logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('settingsLogoFallback').style.display='inline-flex';"
+      />
+      <span id="settingsLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+    <nav class="nav-capsule" aria-label="Main navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="my-reports.html" class="nav-link" id="navDashboardLink">Dashboard</a>
+      <a href="setting.html" class="nav-link active" aria-current="page">Settings</a>
+    </nav>
+
+    <div class="profile-wrapper">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Account Menu"
+        aria-label="Open Account Menu"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="userInitial">C</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="menuUserName">Campus Member</strong>
+          <small id="menuUserRole">Student Pass</small>
+        </div>
+        <hr />
+        <a href="my-reports.html" id="menuDashboardLink" role="menuitem">My Dashboard</a>
+        <a href="my-profile.html" role="menuitem">My Profile</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN SETTINGS CONTAINER
+  ========================== -->
+  <main class="settings-container">
+    <section class="page-header anim-item" style="--delay: 0.04s;">
+      <div class="page-header-top">
+        <div>
+          <span class="page-eyebrow">WORKSPACE CONTROLS</span>
+          <h1 class="page-title">System <span>Settings.</span></h1>
+          <p class="page-subtitle" id="roleContextSubtitle">
+            Customize alerts, dashboard behavior, security, and local preferences for your CampusPulse workspace.
+          </p>
+        </div>
+        <a href="my-reports.html" class="back-dashboard-btn" id="backDashboardBtn">
+          ← Back to Dashboard
+        </a>
+      </div>
+    </section>
+
+    <div class="settings-grid">
+      <!-- 1. Notifications & Alerts -->
+      <section class="settings-card anim-item" style="--delay: 0.08s;" aria-labelledby="notifHeading">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="notifHeading">Notifications &amp; Live Alerts</h2>
+            <p>Control how status changes and assignments notify you.</p>
+          </div>
+        </div>
+
+        <div class="setting-list">
+          <label class="toggle-row" for="prefStatusToasts">
+            <div>
+              <strong>Real-Time Status Toasts</strong>
+              <span>Show instant banners when a report moves across Submitted, In Progress, or Resolved.</span>
+            </div>
+            <input type="checkbox" id="prefStatusToasts" class="switch-input" checked />
+          </label>
+
+          <label class="toggle-row" for="prefUrgentPriority">
+            <div>
+              <strong>High-Priority Escalation Highlight</strong>
+              <span>Emphasize urgent safety, electrical, and water tickets at the top of queues.</span>
+            </div>
+            <input type="checkbox" id="prefUrgentPriority" class="switch-input" checked />
+          </label>
+
+          <label class="toggle-row" for="prefAutoSyncTabs">
+            <div>
+              <strong>Auto-Sync Cross-Tab Updates</strong>
+              <span>Automatically refresh open dashboards when another tab updates or assigns a report.</span>
+            </div>
+            <input type="checkbox" id="prefAutoSyncTabs" class="switch-input" checked />
+          </label>
+      </section>
+
+      <!-- 2. Dashboard Display & Accessibility -->
+      <section class="settings-card anim-item" style="--delay: 0.12s;" aria-labelledby="displayHeading">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </div>
+          <div>
+            <h2 id="displayHeading">Dashboard &amp; Accessibility</h2>
+            <p>Tailor default filters, card spacing, and motion comfort.</p>
+          </div>
+        </div>
+
+        <div class="setting-list">
+          <div class="select-row">
+            <div>
+              <strong>Default Report View</strong>
+              <span>Choose which status tab opens first on your dashboard.</span>
+            </div>
+            <select id="prefDefaultFilter" class="settings-select" aria-label="Default report view">
+              <option value="All">All Reports</option>
+              <option value="Pending">Pending Only</option>
+              <option value="In Progress">In Progress Only</option>
+              <option value="Resolved">Resolved Only</option>
+            </select>
+          </div>
+
+          <div class="select-row">
+            <div>
+              <strong>Card Layout Density</strong>
+              <span>Switch between spacious cards or compact multi-ticket scanning.</span>
+            </div>
+            <select id="prefCardDensity" class="settings-select" aria-label="Card layout density">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+
+          <label class="toggle-row" for="prefReducedMotion">
+            <div>
+              <strong>Reduce Interface Motion</strong>
+              <span>Minimize card hover lift and background floating animations.</span>
+            </div>
+            <input type="checkbox" id="prefReducedMotion" class="switch-input" />
+          </label>
+        </div>
+      </section>
+
+      <!-- 3. Security & Session Control -->
+      <section class="settings-card anim-item" style="--delay: 0.16s;" aria-labelledby="securityHeading">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="securityHeading">Security &amp; Session</h2>
+            <p>Manage pass persistence and update your access key.</p>
+          </div>
+        </div>
+
+        <div class="setting-list">
+          <label class="toggle-row" for="prefKeepSignedIn">
+            <div>
+              <strong>Keep Campus Pass Active</strong>
+              <span>Stay signed in across browser refreshes on this device.</span>
+            </div>
+            <input type="checkbox" id="prefKeepSignedIn" class="switch-input" checked />
+          </label>
+
+          <form id="passwordUpdateForm" class="password-form" novalidate>
+            <div class="password-grid">
+              <div class="field-box">
+                <label for="newAccessKey">New Access Key / Password</label>
+                <input
+                  type="password"
+                  id="newAccessKey"
+                  placeholder="Minimum 4 characters"
+                  autocomplete="new-password"
+                />
+              </div>
+              <div class="field-box">
+                <label for="confirmAccessKey">Confirm New Access Key</label>
+                <input
+                  type="password"
+                  id="confirmAccessKey"
+                  placeholder="Re-enter password"
+                  autocomplete="new-password"
+                />
+              </div>
+            </div>
+            <div class="security-actions">
+              <button type="submit" class="btn-outline">Update Access Key</button>
+              <button type="button" class="btn-danger-outline" onclick="signOutAllDevices()">
+                End Current Session
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 4. Local Storage & Data Backup -->
+      <section class="settings-card anim-item" style="--delay: 0.2s;" aria-labelledby="dataHeading">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="dataHeading">Workspace Data &amp; Backup</h2>
+            <p>Export a snapshot of your local reports or reset saved filters.</p>
+          </div>
+        </div>
+
+        <div class="setting-list">
+          <div class="data-summary-box">
+            <div>
+              <strong id="storedReportsCount">0 Reports Cached</strong>
+              <span>Stored locally in your browser for offline-ready access.</span>
+            </div>
+            <div class="data-btn-group">
+              <button type="button" class="btn-outline" onclick="exportWorkspaceData()">
+                Export JSON
+              </button>
+              <button type="button" class="btn-subtle" onclick="resetSettingsToDefault()">
+                Reset Preferences
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sticky / Bottom Save Bar -->
+    <div class="save-bar anim-item" style="--delay: 0.24s;">
+      <span class="save-hint">Changes apply immediately across Student, Coordinator, and Worker views.</span>
+      <button type="button" class="btn-primary" onclick="saveAllSettings()">
+        Save Settings
+      </button>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="settingsToast" class="toast" aria-live="polite" aria-atomic="true">
+    <span id="settingsToastMessage">Settings saved.</span>
+  </div>
+
+  <script src="setting.js"></script>
+</body>
+</html>

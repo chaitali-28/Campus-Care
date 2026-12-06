@@ -269,8 +269,8 @@
 }
 
 .logo img {
-  height: 70.03px !important;
-  width: 230px !important;
+  height: 150px !important;
+  width: 280px !important;
   object-fit: contain;
 }
 
@@ -1949,7 +1949,37 @@ body.reports-page .reports-grid
 
 
 
+body.worker-page .site-header a.logo,
+body.worker-page .site-header a.logo.worker-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-shrink: 0 !important;
+  width: 280px !important;
+  height: 150px !important;
+  margin: 0 30px 0 0 !important;
+  padding: 0 !important;
+  color: #5A2945 !important;
+  font-family: "Inter", "Segoe UI", sans-serif !important;
+  font-size: 20px !important;
+  text-decoration: none !important;
+}
 
+body.worker-page .site-header a.logo img {
+  display: block !important;
+  width: 280px !important;
+  height: 150px !important;
+  max-width: 280px !important;
+  max-height: 150px !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 900px) {
+  body.worker-page .site-header a.logo,
+  body.worker-page .site-header a.logo.worker-logo {
+    margin: 0 !important;
+  }
+}
 
 
 

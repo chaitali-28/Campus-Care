@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="CampusPulse Authority Profile — Manage your coordinator pass identity, administrative office details, and campus operations summary."
+  />
+  <title>Authority Profile | CampusPulse</title>
+  <link rel="stylesheet" href="authority-profile.css" />
+</head>
+<body class="authority-profile-page">
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- =========================
+       NAVIGATION BAR
+  ========================== -->
+  <header class="site-header profile-header">
+    <a href="index.html" class="logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('authProfileLogoFallback').style.display='inline-flex';"
+      />
+      <span id="authProfileLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+    <nav class="nav-capsule" aria-label="Authority navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="workers.html" class="nav-link">Workers</a>
+      <a href="authority-dashboard.html" class="nav-link">Authority Dashboard</a>
+    </nav>
+
+    <div class="profile-wrapper">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Authority Menu"
+        aria-label="Open Authority Menu"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="headerAvatar">A</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="menuAuthorityName">Campus Authority</strong>
+          <small id="menuAuthoritySub">authority@college.edu</small>
+        </div>
+        <hr />
+        <a href="authority-profile.html" role="menuitem">My Profile</a>
+        <a href="setting.html" role="menuitem">Settings</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN PROFILE CONTENT
+  ========================== -->
+  <main class="profile-container">
+    <section class="page-header anim-item" style="--delay: 0.04s;">
+      <div class="page-header-top">
+        <div>
+          <span class="page-eyebrow">CAMPUS OPERATIONS</span>
+          <h1 class="page-title">Authority <span>Profile.</span></h1>
+          <p class="page-subtitle">
+            Manage your coordinator credentials, administrative office details, and campus oversight scope.
+          </p>
+        </div>
+        <a href="authority-dashboard.html" class="back-btn">← Back to Authority Dashboard</a>
+      </div>
+    </section>
+
+    <div class="profile-layout">
+      <!-- Left Column: Coordinator Pass Card -->
+      <aside class="profile-sidebar anim-item" style="--delay: 0.08s;">
+        <article class="pass-card">
+          <div class="pass-top">
+            <span class="pass-tag">CAMPUS PULSE • COORDINATOR PASS</span>
+            <span class="pass-status">● VERIFIED</span>
+          </div>
+
+          <div class="pass-identity">
+            <div class="pass-avatar" id="cardAvatar">A</div>
+            <div>
+              <h2 id="displayAuthorityName">Campus Authority</h2>
+              <p id="displayDesignationLine">Operations Coordinator • Admin Block</p>
+            </div>
+          </div>
+
+          <dl class="pass-meta">
+            <div>
+              <dt>Official Email / ID</dt>
+              <dd id="displayAuthorityId">authority@college.edu</dd>
+            </div>
+            <div>
+              <dt>Department / Office</dt>
+              <dd id="displayOfficeName">Campus Maintenance &amp; Operations</dd>
+            </div>
+            <div>
+              <dt>Managed Jurisdiction</dt>
+              <dd id="displayJurisdiction">All Campus Zones</dd>
+            </div>
+          </dl>
+        </article>
+      </aside>
+
+      <!-- Right Column: Collapsible Coordinator Details + Operations Snapshot -->
+      <div class="profile-right-stack">
+        <!-- Collapsible Coordinator & Office Details Form -->
+        <section
+          class="profile-form-card accordion-card anim-item is-collapsed"
+          id="authorityFormCard"
+          style="--delay: 0.12s;"
+          aria-labelledby="editAuthHeading"
+        >
+          <button
+            type="button"
+            class="form-accordion-trigger"
+            id="toggleAuthorityFormBtn"
+            aria-expanded="false"
+            aria-controls="authorityFormCollapse"
+            onclick="toggleAuthorityForm()"
+          >
+            <div class="form-card-head">
+              <div class="form-title-line">
+                <h2 id="editAuthHeading">Coordinator &amp; Office Details</h2>
+                <span class="accordion-badge" id="formStateBadge">Click to Edit</span>
+              </div>
+              <p>Displayed on assigned tickets and coordinator audit logs across CampusPulse.</p>
+            </div>
+
+            <span class="accordion-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+
+          <div class="accordion-panel" id="authorityFormCollapse">
+            <div class="accordion-panel-inner">
+              <form id="authorityProfileForm" class="profile-form" novalidate>
+                <div class="form-row-2">
+                  <div class="input-group">
+                    <label for="authFullNameInput">Full Name</label>
+                    <input
+                      type="text"
+                      id="authFullNameInput"
+                      placeholder="Enter coordinator full name"
+                      required
+                    />
+                  </div>
+
+                  <div class="input-group">
+                    <label for="authEmailInput">Official Campus Email or ID</label>
+                    <input
+                      type="text"
+                      id="authEmailInput"
+                      placeholder="e.g. authority@college.edu"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="input-group">
+                    <label for="authDesignationInput">Designation / Role Title</label>
+                    <input
+                      type="text"
+                      id="authDesignationInput"
+                      placeholder="e.g. Campus Operations Coordinator"
+                    />
+                  </div>
+
+                  <div class="input-group">
+                    <label for="authOfficeInput">Department / Administrative Office</label>
+                    <input
+                      type="text"
+                      id="authOfficeInput"
+                      placeholder="e.g. Estate & Maintenance Office"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="input-group">
+                    <label for="authJurisdictionInput">Primary Jurisdiction</label>
+                    <select id="authJurisdictionInput">
+                      <option value="All Campus Zones">All Campus Zones</option>
+                      <option value="Academic & Classroom Blocks">Academic &amp; Classroom Blocks</option>
+                      <option value="Hostels & Residential Wing">Hostels &amp; Residential Wing</option>
+                      <option value="IT, Network & Laboratories">IT, Network &amp; Laboratories</option>
+                      <option value="Utilities, Water & Electrical">Utilities, Water &amp; Electrical</option>
+                    </select>
+                  </div>
+
+                  <div class="input-group">
+                    <label for="authDeskPhoneInput">Office Desk / Emergency Extension</label>
+                    <input
+                      type="tel"
+                      id="authDeskPhoneInput"
+                      placeholder="e.g. Ext. 204 or 10-digit number"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn-ghost" onclick="revertAuthorityProfile()">
+                    Discard Changes
+                  </button>
+                  <button type="submit" class="btn-save">
+                    Save Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Operations Snapshot Below Coordinator & Office Details -->
+        <section
+          class="activity-card accordion-card anim-item is-collapsed"
+          id="operationsSnapshotCard"
+          style="--delay: 0.16s;"
+          aria-labelledby="operationsSnapshotHeading"
+        >
+          <button
+            type="button"
+            class="form-accordion-trigger"
+            id="toggleOperationsBtn"
+            aria-expanded="false"
+            aria-controls="operationsSnapshotCollapse"
+            onclick="toggleOperationsSnapshot()"
+          >
+            <div class="form-card-head">
+              <div class="form-title-line">
+                <h2 id="operationsSnapshotHeading">Operations Snapshot</h2>
+                <span class="accordion-badge" id="operationsStateBadge">Click to View</span>
+              </div>
+              <p>Live oversight metrics across campus queues and staff.</p>
+            </div>
+
+            <span class="accordion-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+
+          <div class="accordion-panel" id="operationsSnapshotCollapse">
+            <div class="accordion-panel-inner">
+              <div class="snapshot-body">
+                <div class="activity-metrics">
+                  <div class="metric-box">
+                    <strong id="statUnassigned">0</strong>
+                    <span>Unassigned</span>
+                  </div>
+                  <div class="metric-box">
+                    <strong id="statInProgress">0</strong>
+                    <span>In Progress</span>
+                  </div>
+                  <div class="metric-box">
+                    <strong id="statWorkers">0</strong>
+                    <span>Staff</span>
+                  </div>
+                </div>
+
+                <div class="quick-links-row">
+                  <a href="authority-dashboard.html" class="quick-link-btn">Review Queue</a>
+                  <a href="workers.html" class="quick-link-btn">Manage Staff</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="authProfileToast" class="toast" aria-live="polite" aria-atomic="true">
+    <span id="authProfileToastMessage">Authority profile saved.</span>
+  </div>
+
+  <script src="authority-profile.js"></script>
+</body>
+</html>

@@ -32,7 +32,7 @@
         Sign in to track live issue progress, upvote shared campus fixes, and stay in the loop.
       </p>
 
-      <!-- Sign In / Sign Up Tab Switcher -->
+      <!-- Sign In / Sign Up Tab Switcher (Student sign-up only) -->
       <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
         <span class="auth-tab-slider" id="authTabSlider" aria-hidden="true"></span>
         <button
@@ -57,8 +57,8 @@
         </button>
       </div>
 
-      <!-- Role Switcher (Student / Coordinator) -->
-      <div class="mode-switch" role="group" aria-label="Pass role">
+      <!-- Role Switcher (Student / Coordinator / Worker) -->
+      <div class="mode-switch mode-switch-3" role="group" aria-label="Pass role">
         <span class="mode-slider" id="modeSlider" aria-hidden="true"></span>
         <button
           type="button"
@@ -75,6 +75,14 @@
           onclick="setLoginMode('faculty')"
         >
           Campus Coordinator
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          data-mode="worker"
+          onclick="setLoginMode('worker')"
+        >
+          Worker
         </button>
       </div>
 

@@ -14,7 +14,9 @@
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -207,11 +209,11 @@ body {
   color: var(--rose-deep);
 }
 
-/* Role Switcher */
+/* 3-Role Switcher (Student / Coordinator / Worker) */
 .mode-switch {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   background: var(--bg-blush);
   border: 1px solid var(--rose-border);
   border-radius: 999px;
@@ -223,7 +225,7 @@ body {
   position: absolute;
   top: 4px;
   left: 4px;
-  width: calc(50% - 4px);
+  width: calc((100% - 8px) / 3);
   height: calc(100% - 8px);
   border-radius: 999px;
   background: linear-gradient(135deg, var(--rose-primary), var(--rose-deep));
@@ -236,17 +238,22 @@ body {
   transform: translateX(100%);
 }
 
+.mode-switch.worker-active .mode-slider {
+  transform: translateX(200%);
+}
+
 .mode-btn {
   position: relative;
   z-index: 1;
   border: none;
   background: transparent;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 999px;
-  font-size: 0.81rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-muted);
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.25s ease;
 }
 

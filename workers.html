@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="CampusPulse Workers Management - Add or remove workers by trade and view assigned complaints."
+  >
+  <title>Workers & Assignments | CampusPulse</title>
+
+  
+  <link rel="stylesheet" href="authority-dashboard.css">
+  <link rel="stylesheet" href="workers.css">
+  
+</head>
+<body class="authority-page workers-page">
+
+  <!-- =========================
+       NAVIGATION BAR
+  ========================== -->
+  <header class="site-header authority-header">
+    <a href="index.html" class="logo authority-logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('workersLogoFallback').style.display='inline-flex';"
+      >
+      <span id="workersLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+    <nav class="nav-capsule authority-nav" aria-label="Main navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="workers.html" class="nav-link active" aria-current="page">Workers</a>
+      <a href="authority-dashboard.html" class="nav-link">Authority Dashboard</a>
+    </nav>
+
+    <div class="profile-wrapper authority-profile">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Authority Profile"
+        aria-label="Open Authority Profile"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="userInitial">A</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="authorityFullName">Campus Authority</strong>
+          <small id="authorityEmail">authority@college.edu</small>
+        </div>
+        <hr>
+        <a href="my-profile.html" role="menuitem">My Profile</a>
+        <a href="setting.html" role="menuitem">Settings</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN WORKERS CONTENT
+  ========================== -->
+  <main class="authority-container">
+    <section class="page-header" aria-labelledby="workersPageTitle">
+      <div class="page-header-content">
+        <span class="page-eyebrow">WORKFORCE & ASSIGNMENTS</span>
+        <h1 class="page-title" id="workersPageTitle">
+          Campus <span>Workers.</span>
+        </h1>
+        <p class="page-subtitle">
+          Add or remove workers based on their trade and view every complaint assigned to each worker.
+        </p>
+      </div>
+    </section>
+
+    <!-- Add Worker by Work/Trade -->
+    <section class="worker-form-card" aria-labelledby="addWorkerTitle">
+      <div class="worker-form-header">
+        <h2 id="addWorkerTitle">Add Worker by Trade</h2>
+        <p>Register a new staff member under their work category.</p>
+      </div>
+
+      <form class="add-worker-form" id="addWorkerForm" onsubmit="addWorker(event)">
+        <div class="worker-field">
+          <label for="workerName">Worker Name</label>
+          <input
+            type="text"
+            id="workerName"
+            placeholder="e.g. Suresh"
+            required
+          >
+        </div>
+
+        <div class="worker-field">
+          <label for="workerTrade">Trade / Work Category</label>
+          <select id="workerTrade" required>
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="Cleanliness">Cleanliness</option>
+            <option value="Carpentry">Carpentry</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-worker-submit">+ Add Worker</button>
+      </form>
+    </section>
+
+    <!-- Filter Workers by Work/Trade -->
+    <section class="workers-toolbar" aria-label="Filter workers by trade">
+      <div class="filter-group">
+        <label class="filter-group-label" for="tradeFilterSelect">Work / Trade</label>
+        <div class="report-sort">
+          <select id="tradeFilterSelect" onchange="renderWorkersPage()">
+            <option value="All">All Trades</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="Cleanliness">Cleanliness</option>
+            <option value="Carpentry">Carpentry</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-group search-group">
+        <label class="filter-group-label" for="workerSearchInput">Search</label>
+        <div class="report-search">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input
+            type="search"
+            id="workerSearchInput"
+            placeholder="Search worker name, trade, or ticket ID..."
+            oninput="renderWorkersPage()"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Workers & Assigned Complaints Grid -->
+    <section class="workers-directory-section" aria-labelledby="directoryTitle">
+      <div class="reports-section-header">
+        <div class="reports-section-heading">
+          <h2 id="directoryTitle">Workers & Assigned Complaints</h2>
+          <p>See all active workers grouped by their work and the complaints assigned to each.</p>
+        </div>
+      </div>
+
+      <div class="workers-cards-grid" id="workersGrid" aria-live="polite">
+        <!-- Populated by workers.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="authorityToast" class="toast" aria-live="polite" aria-atomic="true">
+    <div class="toast-content">
+      <span class="toast-message" id="authorityToastMessage">Action completed.</span>
+    </div>
+  </div>
+
+  <script src="workers.js"></script>
+</body>
+</html>

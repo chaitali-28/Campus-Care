@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="CampusPulse Student Profile — Manage your campus pass identity, academic details, and report summary."
+  />
+  <title>Student Profile | CampusPulse</title>
+  <link rel="stylesheet" href="my-profile.css" />
+</head>
+<body class="student-profile-page">
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- =========================
+       NAVIGATION BAR
+  ========================== -->
+  <header class="site-header profile-header">
+    <a href="index.html" class="logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('profileLogoFallback').style.display='inline-flex';"
+      />
+      <span id="profileLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+    <nav class="nav-capsule" aria-label="Student navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="my-reports.html" class="nav-link">My Reports</a>
+      <a href="report-issue.html" class="nav-link">Report Issue</a>
+    </nav>
+
+    <div class="profile-wrapper">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Student Menu"
+        aria-label="Open Student Menu"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="headerAvatar">S</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="menuStudentName">Student</strong>
+          <small id="menuStudentSub">Student Pass</small>
+        </div>
+        <hr />
+        <a href="#" role="menuitem">My Profile</a>
+        <a href="setting.html" role="menuitem">Settings</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN PROFILE CONTENT
+  ========================== -->
+  <main class="profile-container">
+    <section class="page-header anim-item" style="--delay: 0.04s;">
+      <div class="page-header-top">
+        <div>
+          <span class="page-eyebrow">STUDENT IDENTITY</span>
+          <h1 class="page-title">Student <span>Profile.</span></h1>
+          <p class="page-subtitle">
+            Keep your campus pass identity and academic details up to date for faster issue routing.
+          </p>
+        </div>
+        <a href="my-reports.html" class="back-btn">← Back to My Reports</a>
+      </div>
+    </section>
+
+    <div class="profile-layout">
+      <!-- Left Column: Campus Pass Card & Report Stats -->
+      <aside class="profile-sidebar anim-item" style="--delay: 0.08s;">
+        <article class="pass-card">
+          <div class="pass-top">
+            <span class="pass-tag">CAMPUS PULSE • STUDENT PASS</span>
+            <span class="pass-status">● ACTIVE</span>
+          </div>
+
+          <div class="pass-identity">
+            <div class="pass-avatar" id="cardAvatar">S</div>
+            <div>
+              <h2 id="displayStudentName">Student Member</h2>
+              <p id="displayDepartmentLine">Computer Engineering • CO-A</p>
+            </div>
+          </div>
+
+          <dl class="pass-meta">
+            <div>
+              <dt>Campus Email / ID</dt>
+              <dd id="displayCampusId">student@college.edu</dd>
+            </div>
+            <div>
+              <dt>Roll / PRN</dt>
+              <dd id="displayRollPrn">Not set</dd>
+            </div>
+            <div>
+              <dt>Primary Zone</dt>
+              <dd id="displayCampusZone">Main Academic Block</dd>
+            </div>
+          </dl>
+        </article>
+
+        <section class="activity-card" aria-label="Your report activity">
+          <h3>Your Report Activity</h3>
+          <p>Live summary from your submitted campus tickets.</p>
+
+          <div class="activity-metrics">
+            <div class="metric-box">
+              <strong id="statTotalFiled">0</strong>
+              <span>Submitted</span>
+            </div>
+            <div class="metric-box">
+              <strong id="statActive">0</strong>
+              <span>Active</span>
+            </div>
+            <div class="metric-box">
+              <strong id="statResolved">0</strong>
+              <span>Resolved</span>
+            </div>
+          </div>
+
+          <a href="report-issue.html" class="quick-report-link">+ Submit New Issue</a>
+        </section>
+      </aside>
+
+      <!-- Right Column: Editable Student Details Form -->
+      <section class="profile-form-card anim-item" style="--delay: 0.12s;" aria-labelledby="editProfileHeading">
+        <div class="form-card-head">
+          <h2 id="editProfileHeading">Academic &amp; Contact Details</h2>
+          <p>These details pre-fill your campus pass and help coordinators locate issues accurately.</p>
+        </div>
+
+        <form id="studentProfileForm" class="profile-form" novalidate>
+          <div class="form-row-2">
+            <div class="input-group">
+              <label for="fullNameInput">Full Name</label>
+              <input
+                type="text"
+                id="fullNameInput"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="campusIdInput">Campus Email or ID</label>
+              <input
+                type="text"
+                id="campusIdInput"
+                placeholder="e.g. name@rcpit.ac.in or PRN"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="input-group">
+              <label for="departmentInput">Department / Branch</label>
+              <input
+                type="text"
+                id="departmentInput"
+                placeholder="e.g. Computer Engineering"
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="divisionRollInput">Division &amp; Roll / PRN</label>
+              <input
+                type="text"
+                id="divisionRollInput"
+                placeholder="e.g. CO-A • Roll 03"
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="input-group">
+              <label for="campusZoneInput">Usual Campus Location / Hostel</label>
+              <select id="campusZoneInput">
+                <option value="Main Academic Block">Main Academic Block</option>
+                <option value="Central Library">Central Library</option>
+                <option value="Computer Labs">Computer Labs</option>
+                <option value="Boys Hostel">Boys Hostel</option>
+                <option value="Girls Hostel">Girls Hostel</option>
+                <option value="Cafeteria & Sports Area">Cafeteria &amp; Sports Area</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="contactPhoneInput">Alternate Contact (Optional)</label>
+              <input
+                type="tel"
+                id="contactPhoneInput"
+                placeholder="10-digit mobile number"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" onclick="revertProfileChanges()">
+              Discard Changes
+            </button>
+            <button type="submit" class="btn-save">
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="profileToast" class="toast" aria-live="polite" aria-atomic="true">
+    <span id="profileToastMessage">Profile saved.</span>
+  </div>
+
+  <script src="my-profile.js"></script>
+</body>
+</html>
