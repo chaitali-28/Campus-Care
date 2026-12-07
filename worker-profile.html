@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="CampusPulse Worker Profile — Manage field duty status, trade specialty, and campus assignment zone."
+  />
+  <title>Worker Profile | CampusPulse</title>
+  <link rel="stylesheet" href="worker-profile.css" />
+</head>
+<body class="worker-profile-page">
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- =========================
+       NAVIGATION BAR
+  ========================== -->
+  <header class="site-header profile-header">
+    <a href="index.html" class="logo" aria-label="CampusPulse Home">
+      <img
+        src="images/logo.png"
+        alt="CampusPulse Logo"
+        onerror="this.style.display='none'; document.getElementById('workerProfileLogoFallback').style.display='inline-flex';"
+      />
+      <span id="workerProfileLogoFallback" class="logo-fallback" style="display: none;">CampusPulse</span>
+    </a>
+
+    <nav class="nav-capsule" aria-label="Worker navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="worker-dashboard.html#myAssignedComplaints" class="nav-link">My Tasks</a>
+      <a href="worker-dashboard.html" class="nav-link">Worker Dashboard</a>
+    </nav>
+
+    <div class="profile-wrapper">
+      <button
+        class="profile-badge"
+        id="profileBtn"
+        type="button"
+        onclick="toggleProfileMenu()"
+        title="Open Worker Menu"
+        aria-label="Open Worker Menu"
+        aria-expanded="false"
+        aria-controls="profileDropdown"
+      >
+        <span class="avatar-circle" id="headerAvatar">W</span>
+        <svg
+          class="person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </button>
+
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <div class="dropdown-header">
+          <strong id="menuWorkerName">Field Worker</strong>
+          <small id="menuWorkerSub">worker@college.edu</small>
+        </div>
+        <hr />
+        <a href="worker-profile.html" role="menuitem">My Profile</a>
+        <a href="setting.html" role="menuitem">Settings</a>
+        <a href="login.html" class="logout-link" role="menuitem">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================
+       MAIN WORKER PROFILE
+  ========================== -->
+  <main class="profile-container">
+    <section class="page-header anim-item" style="--delay: 0.04s;">
+      <div class="page-header-top">
+        <div>
+          <span class="page-eyebrow">FIELD DUTY CONSOLE</span>
+          <h1 class="page-title">Worker <span>Profile.</span></h1>
+          <p class="page-subtitle">
+            Switch your live duty state, pick your primary trade, and set your campus zone.
+          </p>
+        </div>
+        <a href="worker-dashboard.html" class="back-btn">← Back to Worker Dashboard</a>
+      </div>
+    </section>
+
+    <!-- Unique Top Duty Strip -->
+    <section class="duty-strip anim-item" style="--delay: 0.08s;" aria-label="Duty status switcher">
+      <div class="duty-worker-info">
+        <div class="duty-avatar" id="dutyAvatar">W</div>
+        <div>
+          <h2 id="displayWorkerName">Field Worker</h2>
+          <p id="displayWorkerMeta">General Maintenance • All Campus Zones</p>
+        </div>
+      </div>
+
+      <div class="duty-switcher" role="group" aria-label="Set availability">
+        <button type="button" class="duty-pill active" data-duty="Available" onclick="setDutyStatus('Available')">
+          ● Available
+        </button>
+        <button type="button" class="duty-pill" data-duty="On Duty" onclick="setDutyStatus('On Duty')">
+          ● On Duty
+        </button>
+        <button type="button" class="duty-pill" data-duty="Off Shift" onclick="setDutyStatus('Off Shift')">
+          ● Off Shift
+        </button>
+      </div>
+    </section>
+
+    <!-- Two-Part Field Workspace -->
+    <div class="worker-workspace-grid">
+      <!-- Left: Primary Trade & Shift Window -->
+      <section class="trade-card anim-item" style="--delay: 0.12s;" aria-labelledby="tradeHeading">
+        <h2 id="tradeHeading">Trade &amp; Shift Window</h2>
+        <p>Select your active repair trade and shift hours.</p>
+
+        <div class="chip-section">
+          <span class="chip-label">PRIMARY TRADE</span>
+          <div class="chip-group" id="tradeChips">
+            <button type="button" class="select-chip active" data-trade="Electrical" onclick="selectTradeChip('Electrical')">Electrical</button>
+            <button type="button" class="select-chip" data-trade="Plumbing" onclick="selectTradeChip('Plumbing')">Plumbing</button>
+            <button type="button" class="select-chip" data-trade="Wi-Fi" onclick="selectTradeChip('Wi-Fi')">Wi-Fi</button>
+            <button type="button" class="select-chip" data-trade="Cleanliness" onclick="selectTradeChip('Cleanliness')">Cleanliness</button>
+            <button type="button" class="select-chip" data-trade="Carpentry" onclick="selectTradeChip('Carpentry')">Carpentry</button>
+            <button type="button" class="select-chip" data-trade="General Maintenance" onclick="selectTradeChip('General Maintenance')">General</button>
+          </div>
+        </div>
+
+        <div class="chip-section">
+          <span class="chip-label">SHIFT WINDOW</span>
+          <div class="chip-group" id="shiftChips">
+            <button type="button" class="select-chip active" data-shift="Morning (07:00 – 15:00)" onclick="selectShiftChip('Morning (07:00 – 15:00)')">Morning</button>
+            <button type="button" class="select-chip" data-shift="Afternoon (13:00 – 21:00)" onclick="selectShiftChip('Afternoon (13:00 – 21:00)')">Afternoon</button>
+            <button type="button" class="select-chip" data-shift="On-Call / Evening" onclick="selectShiftChip('On-Call / Evening')">On-Call</button>
+          </div>
+        </div>
+
+        <div class="current-assignment-banner">
+          <span>Active Shift:</span>
+          <strong id="displayShiftWindow">Morning (07:00 – 15:00)</strong>
+        </div>
+      </section>
+
+      <!-- Right: Staff Contact & Zone Form -->
+      <section class="details-card anim-item" style="--delay: 0.16s;" aria-labelledby="staffDetailsHeading">
+        <h2 id="staffDetailsHeading">Staff Contact &amp; Zone</h2>
+        <p>Keep your staff ID, assigned zone, and contact reachable for coordinators.</p>
+
+        <form id="workerProfileForm" class="worker-form" novalidate>
+          <div class="form-row-2">
+            <div class="input-group">
+              <label for="workerFullNameInput">Full Name</label>
+              <input type="text" id="workerFullNameInput" placeholder="Enter your full name" required />
+            </div>
+
+            <div class="input-group">
+              <label for="workerEmailInput">Staff Email or ID</label>
+              <input type="text" id="workerEmailInput" placeholder="e.g. worker@college.edu" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="input-group">
+              <label for="workerZoneInput">Assigned Campus Zone</label>
+              <select id="workerZoneInput">
+                <option value="All Campus Zones">All Campus Zones</option>
+                <option value="Academic & Classroom Blocks">Academic &amp; Classroom Blocks</option>
+                <option value="Hostels & Residential Wing">Hostels &amp; Residential Wing</option>
+                <option value="Library & Computer Labs">Library &amp; Computer Labs</option>
+                <option value="Cafeteria & Grounds">Cafeteria &amp; Grounds</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="workerPhoneInput">Phone Number</label>
+              <input type="tel" id="workerPhoneInput" placeholder="10-digit mobile number" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" onclick="revertWorkerProfile()">Reset</button>
+            <button type="submit" class="btn-save">Save Worker Profile</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="workerProfileToast" class="toast" aria-live="polite" aria-atomic="true">
+    <span id="workerProfileToastMessage">Worker profile saved.</span>
+  </div>
+
+  <script src="worker-profile.js"></script>
+</body>
+</html>

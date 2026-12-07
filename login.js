@@ -1,7 +1,9 @@
 let activeAuthTab = "login"; // "login" | "signup"
-let activeLoginMode = "student"; // "student" | "faculty"
+let activeLoginMode = "student"; // "student" | "faculty" | "worker"
 
 const ACCOUNTS_KEY = "campusPulseAccounts";
+const WORKERS_STORAGE_KEY = "campusWorkers";
+const SELECTED_WORKER_KEY = "campusSelectedWorker";
 
 function getSavedAccounts() {
   try {
@@ -16,16 +18,33 @@ function saveAccounts(accounts) {
   localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 }
 
+function getSavedWorkers() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(WORKERS_STORAGE_KEY));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function isSignUpAllowed() {
+  return activeLoginMode === "student";
+}
+
 function syncSignupAvailability() {
   const signupTabBtn = document.querySelector('.auth-tab[data-auth-tab="signup"]');
   if (!signupTabBtn) return;
 
-  if (activeLoginMode === "faculty") {
+  if (!isSignUpAllowed()) {
     signupTabBtn.disabled = true;
     signupTabBtn.setAttribute("aria-disabled", "true");
     signupTabBtn.style.opacity = "0.45";
     signupTabBtn.style.cursor = "not-allowed";
-    signupTabBtn.title = "Coordinator accounts are provisioned separately by campus administration.";
+    signupTabBtn.title =
+      activeLoginMode === "worker"
+        ? "Worker accounts are assigned by campus administration. Sign in only."
+        : "Coordinator accounts are provisioned separately by campus administration. Sign in only.";
+
     if (activeAuthTab === "signup") {
       setAuthTab("login");
     }
@@ -39,7 +58,7 @@ function syncSignupAvailability() {
 }
 
 function setAuthTab(tab, preserveBanner = false) {
-  if (tab === "signup" && activeLoginMode === "faculty") {
+  if (tab === "signup" && !isSignUpAllowed()) {
     tab = "login";
   }
 
@@ -82,17 +101,28 @@ function setAuthTab(tab, preserveBanner = false) {
     if (passInput) passInput.autocomplete = "new-password";
   } else {
     if (titleEl) {
-      titleEl.textContent =
-        activeLoginMode === "faculty"
-          ? "Coordinator Desk Sign In"
-          : "Welcome back to campus";
+      if (activeLoginMode === "faculty") {
+        titleEl.textContent = "Coordinator Desk Sign In";
+      } else if (activeLoginMode === "worker") {
+        titleEl.textContent = "Worker Desk Sign In";
+      } else {
+        titleEl.textContent = "Welcome back to campus";
+      }
     }
+
     if (subtitleEl) {
-      subtitleEl.textContent =
-        activeLoginMode === "faculty"
-          ? "Sign in with your assigned coordinator credentials to review and update campus issues."
-          : "Sign in to track live issue progress, upvote shared campus fixes, and stay in the loop.";
+      if (activeLoginMode === "faculty") {
+        subtitleEl.textContent =
+          "Sign in with your assigned coordinator credentials to review and update campus issues.";
+      } else if (activeLoginMode === "worker") {
+        subtitleEl.textContent =
+          "Sign in with your worker credentials to view and update only your assigned tasks.";
+      } else {
+        subtitleEl.textContent =
+          "Sign in to track live issue progress, upvote shared campus fixes, and stay in the loop.";
+      }
     }
+
     if (submitTextEl) submitTextEl.textContent = "Enter CampusPulse";
     if (branchGroup) branchGroup.style.display = "none";
     if (confirmPassGroup) confirmPassGroup.style.display = "none";
@@ -112,6 +142,7 @@ function setLoginMode(mode) {
 
   if (switcher) {
     switcher.classList.toggle("faculty-active", mode === "faculty");
+    switcher.classList.toggle("worker-active", mode === "worker");
   }
 
   buttons.forEach(btn => {
@@ -121,9 +152,12 @@ function setLoginMode(mode) {
   if (mode === "student") {
     if (badge) badge.textContent = "STUDENT PASS";
     if (emailInput) emailInput.placeholder = "name@rcpit.ac.in or 251101003";
-  } else {
+  } else if (mode === "faculty") {
     if (badge) badge.textContent = "COORDINATOR PASS";
     if (emailInput) emailInput.placeholder = "coordinator@rcpit.ac.in";
+  } else {
+    if (badge) badge.textContent = "WORKER PASS";
+    if (emailInput) emailInput.placeholder = "worker@rcpit.ac.in or W-1";
   }
 
   syncSignupAvailability();
@@ -157,8 +191,10 @@ function syncLivePassPreview() {
       passSub.textContent = customBranch;
     } else if (activeLoginMode === "student") {
       passSub.textContent = "Computer Engineering • CO-A";
-    } else {
+    } else if (activeLoginMode === "faculty") {
       passSub.textContent = "Campus Operations & Resolution Desk";
+    } else {
+      passSub.textContent = "Assigned Field Maintenance Staff";
     }
   }
 }
@@ -174,24 +210,6 @@ function togglePasswordVisibility() {
   passInput.type = nextType;
   if (confirmInput) confirmInput.type = nextType;
   toggleBtn.textContent = isHidden ? "Hide" : "Show";
-}
-
-function fillSampleStudent() {
-  const nameInput = document.getElementById("studentName");
-  const emailInput = document.getElementById("campusEmail");
-  const branchInput = document.getElementById("branchInput");
-  const passInput = document.getElementById("passwordInput");
-  const confirmInput = document.getElementById("confirmPasswordInput");
-
-  setLoginMode("student");
-  if (nameInput) nameInput.value = "Chaitali Pardeshi";
-  if (emailInput) emailInput.value = "251101003";
-  if (branchInput) branchInput.value = "Computer Engineering • CO-A";
-  if (passInput) passInput.value = "CampusPulse#2026";
-  if (confirmInput) confirmInput.value = "CampusPulse#2026";
-
-  clearValidationErrors();
-  syncLivePassPreview();
 }
 
 function clearFieldErrorsOnly() {
@@ -242,6 +260,27 @@ function spawnButtonRipple(button, event) {
   ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
 }
 
+function persistWorkerSession(fullName, firstName, campusId) {
+  const workers = getSavedWorkers();
+  const normalizedName = firstName.toLowerCase();
+  const normalizedFull = fullName.toLowerCase();
+  const normalizedId = campusId.toLowerCase();
+
+  const matchedWorker = workers.find(
+    w =>
+      String(w.name || "").toLowerCase() === normalizedName ||
+      String(w.name || "").toLowerCase() === normalizedFull ||
+      String(w.id || "").toLowerCase() === normalizedId
+  );
+
+  const workerLabel = matchedWorker
+    ? `${matchedWorker.name} (${matchedWorker.trade})`
+    : firstName;
+
+  localStorage.setItem("workerName", matchedWorker ? matchedWorker.name : firstName);
+  localStorage.setItem(SELECTED_WORKER_KEY, workerLabel);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const savedName = localStorage.getItem("studentName");
   const savedEmail = localStorage.getItem("campusEmail");
@@ -275,7 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       clearValidationErrors();
 
-      const isSignup = activeAuthTab === "signup" && activeLoginMode === "student";
+      const isSignup = activeAuthTab === "signup" && isSignUpAllowed();
       const fullName = (nameInput?.value || "").trim();
       const campusId = (emailInput?.value || "").trim();
       const branch = (branchInput?.value || "").trim();
@@ -294,7 +333,9 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("emailError").textContent =
           activeLoginMode === "faculty"
             ? "Enter your assigned coordinator email or ID."
-            : "Enter a valid campus email or student ID.";
+            : activeLoginMode === "worker"
+              ? "Enter your assigned worker email or ID."
+              : "Enter a valid campus email or student ID.";
         hasError = true;
       }
 
@@ -352,7 +393,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (passInput) passInput.value = "";
         if (confirmPassInput) confirmPassInput.value = "";
 
-        // Switch directly to the Sign In section so the user signs in with their new pass
         setAuthTab("login", true);
         showBanner(
           "success",
@@ -362,24 +402,33 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Sign In flow -> persist session and go to my-reports.html
+      // Sign In flow -> persist session and redirect by role
       localStorage.setItem("studentName", firstName);
       localStorage.setItem("campusPassMode", activeLoginMode);
+      localStorage.setItem("campusPulseRole", activeLoginMode);
+
       if (remember) {
         localStorage.setItem("campusEmail", campusId);
       } else {
         localStorage.removeItem("campusEmail");
       }
 
-      const loginMsg =
-        activeLoginMode === "faculty"
-          ? `Coordinator pass verified for ${firstName}! Opening reports...`
-          : `Pass verified! Welcome back, ${firstName}...`;
+      let targetPage = "my-reports.html";
+      let loginMsg = `Pass verified! Welcome back, ${firstName}...`;
+
+      if (activeLoginMode === "faculty") {
+        targetPage = "authority-dashboard.html";
+        loginMsg = `Coordinator pass verified for ${firstName}! Opening Authority Dashboard...`;
+      } else if (activeLoginMode === "worker") {
+        persistWorkerSession(fullName, firstName, campusId);
+        targetPage = "worker-dashboard.html";
+        loginMsg = `Worker pass verified for ${firstName}! Opening Worker Dashboard...`;
+      }
 
       showBanner("success", loginMsg);
 
       setTimeout(() => {
-        window.location.href = "my-reports.html";
+        window.location.href = targetPage;
       }, 650);
     });
   }

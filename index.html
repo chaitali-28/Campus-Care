@@ -13,9 +13,9 @@
         <div class="navbar">
            <img class="logo" src="images/logo.png" alt="CampusPulse Logo">
            <div class="nav-links">
-            <a href="#">Home</a>
+            <a href="index.html">Home</a>
             <a href="about.html">About Us</a>
-            <a href="my-reports.html">Services</a>
+            <a href="#report-by-category">Services</a>
             <a href="login.html">Sign In</a>
            </div>
            <div class="btn">
@@ -48,7 +48,7 @@
 
             <div class="hero-buttons">
                 <a href="login.html" class="primary-btn">Report an Issue →</a>
-                <a href="#" class="secondary-btn">Explore Services</a>
+                <a href="#report-by-category" class="secondary-btn">Explore Services</a>
             </div>
 
         </div>
@@ -57,7 +57,7 @@
 
     <!-- ........ Issue Categories Section ........ -->
 
-    <section class="categories scroll-reveal">
+    <section class="categories scroll-reveal" id="report-by-category">
 
         <div class="categories-heading">
 
@@ -75,66 +75,77 @@
 
         </div>
 
+<!-- ........ Orbit Wheel ........ -->
 
-        <div class="categories-container">
+<div class="orbit-stage">
 
-            <!-- Category 1 -->
-            <a href="report-issue.html?category=water" class="category-tile water" data-category="water">
-                <div class="category-icon"><span>💧</span></div>
-                <h3>Water</h3>
-                <p class="category-desc">Leaks, no supply or unclean drinking water.</p>
-            </a>
+    <div class="orbit-glow"></div>
+    <div class="orbit-ring"></div>
 
-            <!-- Category 2 -->
-            <a href="report-issue.html?category=electricity" class="category-tile electricity" data-category="electricity">
-                <div class="category-icon"><span>⚡</span></div>
-                <h3>Electricity</h3>
-                <p class="category-desc">Power cuts, broken lights, faulty switches.</p>
-            </a>
+    <div class="orbit-center">
+        <strong>Report</strong>
+        <span>Pick a category</span>
+    </div>
 
-            <!-- Category 3 -->
-            <a href="report-issue.html?category=wifi" class="category-tile wifi" data-category="wifi">
-                <div class="category-icon"><span>📶</span></div>
-                <h3>Wi-Fi</h3>
-                <p class="category-desc">Slow, unstable or unavailable internet.</p>
-            </a>
+    <!-- Info card (opens when a category is clicked) -->
+<div class="orbit-info" id="orbitInfo">
+    <button type="button" class="orbit-info-close" id="orbitInfoClose" aria-label="Close">✕</button>
+    <div class="orbit-info-icon" id="orbitInfoIcon">💧</div>
+    <h3 id="orbitInfoTitle">Water</h3>
+    <p class="orbit-info-desc" id="orbitInfoDesc"></p>
+    <p class="orbit-info-issues" id="orbitInfoIssues"></p>
+    <a href="#" class="orbit-info-btn" id="orbitInfoBtn">Report this issue →</a>
+</div>
 
-            <!-- Category 4 -->
-            <a href="report-issue.html?category=hostel" class="category-tile hostel" data-category="hostel">
-                <div class="category-icon"><span>🛏️</span></div>
-                <h3>Hostel</h3>
-                <p class="category-desc">Room, mess or facility problems in the hostel.</p>
-            </a>
+    <!-- Category 1 -->
+    <a href="login.html?category=water" class="orbit-item" data-category="water" data-desc="Leaks, no supply or unclean drinking water.">
+        <span class="orbit-icon">💧</span>
+        <span class="orbit-label">Water</span>
+    </a>
 
-            <!-- Category 5 -->
-            <a href="report-issue.html?category=library" class="category-tile library" data-category="library">
-                <div class="category-icon"><span>📚</span></div>
-                <h3>Library</h3>
-                <p class="category-desc">Seating, noise, books or timing issues.</p>
-            </a>
+    <!-- Category 2 -->
+    <a href="login.html?category=electricity" class="orbit-item" data-category="electricity" data-desc="Power cuts, broken lights, faulty switches.">
+        <span class="orbit-icon">⚡</span>
+        <span class="orbit-label">Electricity</span>
+    </a>
 
-            <!-- Category 6 -->
-            <a href="report-issue.html?category=cleanliness" class="category-tile cleanliness" data-category="cleanliness">
-                <div class="category-icon"><span>🧹</span></div>
-                <h3>Cleanliness</h3>
-                <p class="category-desc">Dirty washrooms, garbage or unclean areas.</p>
-            </a>
+    <!-- Category 3 -->
+    <a href="login.html?category=wifi" class="orbit-item" data-category="wifi" data-desc="Slow, unstable or unavailable internet.">
+        <span class="orbit-icon">📶</span>
+        <span class="orbit-label">Wi-Fi</span>
+    </a>
 
-            <!-- Category 7 -->
-            <a href="report-issue.html?category=safety" class="category-tile safety" data-category="safety">
-                <div class="category-icon"><span>🛡️</span></div>
-                <h3>Safety</h3>
-                <p class="category-desc">Unsafe spots, damaged property or hazards.</p>
-            </a>
+    <!-- Category 4 -->
+    <a href="login.html?category=hostel" class="orbit-item" data-category="hostel" data-desc="Room, mess or facility problems in the hostel.">
+        <span class="orbit-icon">🛏️</span>
+        <span class="orbit-label">Hostel</span>
+    </a>
 
-            <!-- Category 8 -->
-            <a href="report-issue.html?category=other" class="category-tile other" data-category="other">
-                <div class="category-icon"><span>✨</span></div>
-                <h3>Other</h3>
-                <p class="category-desc">Anything else that needs attention.</p>
-            </a>
+    <!-- Category 5 -->
+    <a href="login.html?category=library" class="orbit-item" data-category="library" data-desc="Seating, noise, books or timing issues.">
+        <span class="orbit-icon">📚</span>
+        <span class="orbit-label">Library</span>
+    </a>
 
-        </div>
+    <!-- Category 6 -->
+    <a href="login.html?category=cleanliness" class="orbit-item" data-category="cleanliness" data-desc="Dirty washrooms, garbage or unclean areas.">
+        <span class="orbit-icon">🧹</span>
+        <span class="orbit-label">Cleanliness</span>
+    </a>
+
+    <!-- Category 7 -->
+    <a href="login.html?category=safety" class="orbit-item" data-category="safety" data-desc="Unsafe spots, damaged property or hazards.">
+        <span class="orbit-icon">🛡️</span>
+        <span class="orbit-label">Safety</span>
+    </a>
+
+    <!-- Category 8 -->
+    <a href="login.html?category=other" class="orbit-item" data-category="other" data-desc="Anything else that needs attention.">
+        <span class="orbit-icon">✨</span>
+        <span class="orbit-label">Other</span>
+    </a>
+
+</div>
 
 
         <!-- ........ Quick-Pick Panel ........ -->
@@ -252,89 +263,77 @@
     </div>
 
 
-    <!-- Steps -->
-    <div class="steps-container">
+    <!-- NEW: Phone Lock Screen -->
+      <!-- Phone Lock Screen -->
+    <div class="phone-wrap scroll-item" id="phoneWrap">
 
-        <!-- Step 1 -->
-        <div class="step-card scroll-item">
+        <!-- soft glow behind phone -->
+        <div class="phone-glow"></div>
 
-            <div class="step-number">
-                01
+        <!-- Left labels -->
+        <div class="side-steps">
+
+            <div class="side-step" data-step="0">
+                <div class="side-num">01</div>
+                <div>
+                    <h4>Report an Issue</h4>
+                    <p>Tell us what you noticed on campus.</p>
+                </div>
             </div>
 
-            <div class="step-icon">
-                📝
+            <div class="side-step" data-step="1">
+                <div class="side-num">02</div>
+                <div>
+                    <h4>Add Details</h4>
+                    <p>Location, description, and photos.</p>
+                </div>
             </div>
-
-            <h3>Report an Issue</h3>
-
-            <p>
-                Tell us about a problem you noticed
-                around your campus.
-            </p>
 
         </div>
 
+        <!-- Phone -->
+        <div class="phone">
 
-        <!-- Step 2 -->
-        <div class="step-card scroll-item">
+            <div class="phone-notch"></div>
 
-            <div class="step-number">
-                02
+            <div class="phone-screen">
+                
+
+    <!-- NEW: small logo in the corner -->
+    <div class="phone-logo">
+        <img src="images/logo.png" alt="CampusPulse">
+    </div>
+
+   
+                <div class="lock-time" id="lockTime">9:41</div>
+<div class="lock-date" id="lockDate">CampusPulse Alerts</div>
+
+                <div class="notif-list" id="notifList"></div>
+
+                <div class="confetti" id="confetti"></div>
+
             </div>
-
-            <div class="step-icon">
-                📋
-            </div>
-
-            <h3>Add Details</h3>
-
-            <p>
-                Provide useful information such as
-                location, description, and images.
-            </p>
 
         </div>
 
+        <!-- Right labels -->
+        <div class="side-steps">
 
-        <!-- Step 3 -->
-        <div class="step-card scroll-item">
-
-            <div class="step-number">
-                03
+            <div class="side-step" data-step="2">
+                <div class="side-num">03</div>
+                <div>
+                    <h4>Track Progress</h4>
+                    <p>Watch the status change live.</p>
+                </div>
             </div>
 
-            <div class="step-icon">
-                🔍
+            <div class="side-step" data-step="3">
+                <div class="side-num">04</div>
+                <div>
+                    <h4>Issue Resolved</h4>
+                    <p>Get notified when it is fixed.</p>
+                </div>
             </div>
-
-            <h3>Track Progress</h3>
-
-            <p>
-                Follow your report and see how its
-                status changes over time.
-            </p>
-
-        </div>
-
-
-        <!-- Step 4 -->
-        <div class="step-card scroll-item">
-
-            <div class="step-number">
-                04
-            </div>
-
-            <div class="step-icon">
-                ✅
-            </div>
-
-            <h3>Issue Resolved</h3>
-
-            <p>
-                Get updates when the reported issue
-                has been addressed.
-            </p>
 
         </div>
 
@@ -365,111 +364,92 @@
 </div>
 
 
-<div class="stats-container">
+<!-- Stats Cards with Rings -->
+<!-- Stats Cards with Rings -->
+<div class="glance-grid">
 
-    <!-- Stat 1 -->
-    <div class="stat-card scroll-stat-card">
-
-        <h3>120+</h3>
-
-        <p>Reports</p>
-
+    <!-- Reports -->
+    <div class="glance-card">
+        <div class="ring">
+            <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="54" data-percent="100"></circle>
+            </svg>
+            <div class="ring-number">
+                <span class="count" data-target="120">0</span>+
+            </div>
+        </div>
+        <h3>Reports</h3>
+        <p>Issues reported by students</p>
     </div>
 
-
-    <!-- Stat 2 -->
-    <div class="stat-card scroll-stat-card">
-
-        <h3>85+</h3>
-
-        <p>Resolved</p>
-
+    <!-- Resolved -->
+    <div class="glance-card">
+        <div class="ring">
+            <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="54" data-percent="71"></circle>
+            </svg>
+            <div class="ring-number">
+                <span class="count" data-target="85">0</span>+
+            </div>
+        </div>
+        <h3>Resolved</h3>
+        <p>71% of reports resolved</p>
     </div>
 
-
-    <!-- Stat 3 -->
-    <div class="stat-card scroll-stat-card">
-
-        <h3>40+</h3>
-
-        <p>Services</p>
-
+    <!-- Services -->
+    <div class="glance-card">
+        <div class="ring">
+            <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+                <circle class="ring-fill" cx="60" cy="60" r="54" data-percent="100"></circle>
+            </svg>
+            <div class="ring-number">
+                <span class="count" data-target="40">0</span>+
+            </div>
+        </div>
+        <h3>Services</h3>
+        <p>Campus services covered</p>
     </div>
 
 </div>
-</section>
-
 </main>
 
 <!-- ........ Footer ........ -->
-
-<footer class="footer">
-
-    <div class="footer-container">
-
-        <!-- Brand -->
-        <div class="footer-brand">
-
-            <h2>Campus<span>Pulse</span></h2>
-
-            <p>
-                Making campus issues easier to report,
-                track, and resolve.
-            </p>
-
-        </div>
-
-
-        <!-- CampusPulse -->
-        <div class="footer-column">
-
-            <h3>CAMPUSPULSE</h3>
-
-            <a href="about.html">About Us</a>
-            <a href="#">How It Works</a>
-            <a href="about.html#pillars">Our Purpose</a>
-
-        </div>
-
-
-        <!-- Platform -->
-        <div class="footer-column">
-
-            <h3>PLATFORM</h3>
-
-            <a href="#">Home</a>
-            <a href="report-issue.html">Report Issue</a>
-            <a href="my-reports.html">My Reports</a>
-
-        </div>
-
-
-        <!-- Support -->
-        <div class="footer-column">
-
-            <h3>SUPPORT</h3>
-
-            <a href="#help" onclick="openHelpModal(event)">Get Help</a>
-            <a href="#">Contact Us</a>
-            <a href="#">FAQs</a>
-
-        </div>
-
+<footer class="cp-footer" aria-label="Site footer">
+  <div class="cp-footer-inner">
+    <div class="cp-footer-brand">
+      <a href="index.html" class="cp-footer-logo">Campus<span>Pulse</span></a>
+      <p>Making campus issues easier to report, track, and resolve.</p>
     </div>
 
-
-    <div class="footer-bottom">
-
-        <p>
-            © 2026 CampusPulse. All rights reserved.
-        </p>
-
-        <p>
-            Built for a better campus experience.
-        </p>
-
+    <div class="cp-footer-col">
+      <h3>CAMPUSPULSE</h3>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#how-it-works">How It Works</a>
+      <a href="index.html#purpose">Our Purpose</a>
     </div>
 
+    <div class="cp-footer-col">
+      <h3>PLATFORM</h3>
+      <a href="index.html">Home</a>
+      <a href="report-issue.html">Report Issue</a>
+      <a href="my-reports.html">My Reports</a>
+    </div>
+
+    <div class="cp-footer-col">
+      <h3>SUPPORT</h3>
+      <a href="setting.html">Settings</a>
+      <a href="login.html">Campus Pass</a>
+      <a href="index.html#faq">FAQs</a>
+    </div>
+  </div>
+
+  <div class="cp-footer-bottom">
+    <span>© 2026 CampusPulse. All rights reserved.</span>
+    <span>Built for a better campus experience.</span>
+  </div>
 </footer>
 
 <!-- Quick Campus Help Modal (Triggered by "Get Help" button) -->
