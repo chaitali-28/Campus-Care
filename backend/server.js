@@ -7,28 +7,32 @@ const app = express();
 // Step 3: Define the port number
 const PORT = 5000;
 
-// Step 4: Middleware to read JSON data
+// Step 4: Middleware to read JSON data //(Biult in middleware)
 app.use(express.json());
 
-// Step 5: Custom middleware to log incoming requests
+// Step 5: Custom middleware to log incoming requests  (Application middleware)
 app.use((req, res, next)=>{
     console.log(`${req.method} ${req.url}`);
     next();
 });
 
-// Step 6: Create the homepage route
-app.get("/",(req, res)=>{
-    res.send("Welcome to the Campus Care Backend");
-});
+// Import health routes
+const healthRoutes = require("./routes/healthRoutes");
 
-// Step 7: Create a test API endpoint
-app.get("/api/health",(req, res)=>{
-    res.status(200).json({
-        success: true,
-        messege : "Campus Care backend is running successfully!"
-    });
-});
+// Import complaint routes
+const complaintRoutes = require("./routes/complaintRoutes");
 
+//Import errorHandler middleware
+const errorHandler = require("./middleware/errorHandler"); 
+
+// Connect health routes to the application (mounting a router)
+app.use("/api/health",healthRoutes);
+
+// Connect complaint routes to the application (mounting a router)
+app.use("/api/complaints",complaintRoutes);
+
+//register the middleware
+app.use(errorHandler);
 
 // Step 8: Start the server
 app.listen(PORT,()=>{
