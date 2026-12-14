@@ -4,6 +4,7 @@ const express = require("express");
 const router = express.Router();
 
 const validateComplaint = require("../middleware/validateComplaint");
+const db = require("../config/db");
 
 
 // Temporary complaint data for learning CRUD
@@ -35,25 +36,32 @@ router.use((req , res , next )=>{
 });
 
 // GET all complaints
-router.get("/", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "All complaints fetched successfully",
-        totalComplaints: complaints.length,
-        complaints: complaints
-    });
+router.get("/", async (req, res, next) => {
+    try{
+        const[rows] = await db.query("select* from complaints");
+        return res.status(200).json({
+            success : true,
+            message : "All complaints fetched successfully",
+            totalComplaints : rows.length,
+            complaints : rows
+        });
+    }
+    catch(error)
+    {
+        next(error);
+    }
 });
 
-// GET a particular complaint
+
 
 // GET a particular complaint using its ID
 
-router.get("/:id", (req, res) => {
-
-    // Step 1: Get ID from URL
-    const complaintId = Number(req.params.id);
-
-    // Step 2: Validate the ID
+router.get("/:id", async (req, res, next) => {
+    try{
+        // Step 1: Get ID from URL
+        const complaintId = Number(req.params.id);
+        
+          // Step 2: Validate the ID
     if (!Number.isInteger(complaintId) || complaintId <= 0) {
         return res.status(400).json({
             success: false,
@@ -61,58 +69,68 @@ router.get("/:id", (req, res) => {
         });
     }
 
-    // Step 3: Find complaint in the array
-    const complaint = complaints.find(
-        (item) => item.id === complaintId
-    );
+    // Step 3: Find complaint in MySQL
+    const [rows] = await db.execute("SELECT * FROM complaints WHERE id = ?",[complaintId]);
 
     // Step 4: Check whether complaint exists
-    if (!complaint) {
-        return res.status(404).json({
-            success: false,
-            message: "Complaint not found"
+    if(rows.length==0)
+    {
+        return res.status(400).json({
+            success : false,
+            message : "Complaint not found"
+        
         });
     }
 
-    // Step 5: Send the individual complaint
-    return res.status(200).json({
-        success: true,
-        message: "Complaint fetched successfully",
-        complaint: complaint
-    });
+    // Step 5: Return the matching complaint
 
+    return res.status(200).json({
+        success  : true,
+        message : "complaint fetched successfully",
+        complaint : rows[0]
+    });
+    }
+    catch(error)
+    {
+        next(error);
+    
+    }
+    
 });
 
 
 // POST - Create a new complaint
 
-router.post("/", validateComplaint, (req, res) => {
-
+router.post("/", validateComplaint, async (req, res, next) => {
+    try{
     // Step 1: Get validated data from request body
     const { title, category, location, description } = req.body;
 
-    // Step 2: Generate a new unique ID
-    const newId = Math.max(
-        0,
-        ...complaints.map((complaint) => complaint.id)
-    ) + 1;
+    //prepare sql query
+    const sql = `INSERT INTO complaints
+                 (title, category, location, description)
+                 VALUES(?, ?, ?, ?)`;
+    
+    // Step 3: Prepare values for placeholders             
+    const values = [
+        title.trim(),
+        category.trim(),
+        location.trim(),
+        description.trim()
+    ];
+    
+    // Step 4: Execute the insert query
+    const [result] = await db.execute(sql, values);
 
-    // Step 3: Create a new complaint object
+    // Step 5: Create a new complaint object
     const newComplaint = {
-        id: newId,
-        title: title,
-        category: category,
-        location: location,
-        description: description,
+        id: result.insertId,
+        title: title.trim(),
+        category: category.trim(),
+        location: location.trim(),
+        description: description.trim(),
         status: "Pending"
     };
-
-    // Step 4: Add the new complaint to the array
-complaints.push(newComplaint);
-
-// Debugging
-console.log("New complaint added:", newComplaint);
-console.log("Total complaints:", complaints.length);
 
     // Step 5: Send success response
     return res.status(201).json({
@@ -121,6 +139,13 @@ console.log("Total complaints:", complaints.length);
         complaint: newComplaint
     });
 
+}
+catch(error)
+{
+    // Forward database errors to error-handling middleware
+    next(error);
+}
+
 });
 
 
@@ -128,8 +153,9 @@ console.log("Total complaints:", complaints.length);
 
 // PUT - Update an existing complaint
 
-router.put("/:id", validateComplaint, (req, res) => {
-
+router.put("/:id", validateComplaint, async (req, res, next) => {
+    try
+    {
     // Step 1: Get complaint ID from URL
     const complaintId = Number(req.params.id);
 
@@ -141,38 +167,62 @@ router.put("/:id", validateComplaint, (req, res) => {
         });
     }
 
-    // Step 3: Find the complaint's position in the array
-    const complaintIndex = complaints.findIndex(
-        (item) => item.id === complaintId
-    );
+    // Step 3: Get updated details from request body
+    const{title,category,location,description} = req.body;
 
     // Step 4: Check whether complaint exists
-    if (complaintIndex === -1) {
+    const [existingComplaint] = await db.execute(
+        "SELECT id FROM complaints WHERE id = ?",
+        [complaintId]
+    );
+
+    if(existingComplaint.length===0)
+    {
         return res.status(404).json({
-            success: false,
-            message: "Complaint not found"
+            success : false,
+            message : "Complaint not found"
         });
     }
 
-    // Step 5: Get updated information
-    const { title, category, location, description } = req.body;
+    // Step 5: Prepare UPDATE SQL query
+    const sql = `UPDATE complaints
+    SET
+    title = ?,
+    category = ?,
+    location = ?,
+    description = ?
+    WHERE id = ?`;
 
-    // Step 6: Update the existing complaint
-    complaints[complaintIndex] = {
-        id: complaintId,
-        title: title,
-        category: category,
-        location: location,
-        description: description,
-        status: complaints[complaintIndex].status
-    };
+    // Step 6: Prepare values for placeholders
+    const values = [
+        title.trim(),
+        category.trim(),
+        location.trim(),
+        description.trim(),
+        complaintId
+    ];
+
+    // Step 7: Execute UPDATE query
+    const [result] = await db.execute(sql,values);
+
+    //Step 8: Fetch updated complaint
+    const [updatedRows] = await db.execute(
+        "SELECT * FROM complaints WHERE id = ?",
+        [complaintId]
+    );
 
     // Step 7: Send response
     return res.status(200).json({
         success: true,
         message: "Complaint updated successfully",
-        complaint: complaints[complaintIndex]
+        affectRows : result.affectedRows,
+        complaint: updatedRows[0]
     });
+}
+catch(error)
+{
+    next(error);
+}
 
 });
 
