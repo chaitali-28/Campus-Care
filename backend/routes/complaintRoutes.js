@@ -7,28 +7,6 @@ const validateComplaint = require("../middleware/validateComplaint");
 const db = require("../config/db");
 
 
-// Temporary complaint data for learning CRUD
-
-const complaints = [
-    {
-        id: 1,
-        title: "Projector not working",
-        category: "Electrical",
-        location: "Block B, Room 204",
-        description: "The classroom projector is not turning on",
-        status: "Pending"
-    },
-    {
-        id: 2,
-        title: "Water cooler leakage",
-        category: "Water",
-        location: "Library Ground Floor",
-        description: "Water is leaking from the cooler",
-        status: "Resolved"
-    }
-];
-
-
 // Router-level middleware
 router.use((req , res , next )=>{
     console.log("Complaint router accessed");
@@ -38,7 +16,64 @@ router.use((req , res , next )=>{
 // GET all complaints
 router.get("/", async (req, res, next) => {
     try{
-        const[rows] = await db.query("select* from complaints");
+        //step 1 : Get filters from url
+       const { status, category, search } = req.query;
+
+        //step 2 : Create conditions and values arrays
+        const conditions = [];
+        const values = [];
+
+        // Step 3: Add status condition if provided
+        if(status!=undefined)
+        {
+            if(typeof status !== "string" || !status.trim())
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Please provide s valid status"
+                });
+            }
+
+            conditions.push("status = ?");
+            values.push(status.trim());
+        }
+        // Step 4: Add category condition if provided
+        if(category !==undefined)
+        {
+            if(typeof category !== "string" || !category.trim())
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Please provide a valid category"
+                });
+            }
+           conditions.push("category = ?");
+            values.push(category.trim());
+        
+        }
+
+        // Step: Add search condition if provided
+if (search !== undefined) {
+
+    if (typeof search !== "string" || !search.trim()) {
+        return res.status(400).json({
+            success: false,
+            message: "Please provide a valid search keyword"
+        });
+    }
+
+    conditions.push("(title LIKE ? OR location LIKE ?)");
+
+    values.push(`%${search.trim()}%`);
+    values.push(`%${search.trim()}%`);
+}
+        // Step 5: Prepare SQL query
+        let sql = "SELECT * FROM complaints";
+
+        if (conditions.length > 0) {
+            sql += " WHERE " + conditions.join(" AND ");
+        }
+        const [rows] = await db.execute(sql, values);
         return res.status(200).json({
             success : true,
             message : "All complaints fetched successfully",
@@ -46,10 +81,13 @@ router.get("/", async (req, res, next) => {
             complaints : rows
         });
     }
-    catch(error)
-    {
-        next(error);
-    }
+    catch (error) {
+    console.log("Database error:", error);
+    console.log("Error code:", error.code);
+    console.log("Underlying errors:", error.errors);
+
+    next(error);
+}
 });
 
 
@@ -228,41 +266,47 @@ catch(error)
 
 
  // DELETE - Remove an existing complaint
-router.delete("/:id",(req, res)=>{
-
-    const complaintId = Number(req.params.id);
+router.delete("/:id",async (req, res, next)=>{
+try{
     // Step 1: Get complaint ID from URL
+    const complaintId = Number(req.params.id);
+    
     if(!Number.isInteger(complaintId) || complaintId<=0)
     {
         return res.status(400).json({
             success : false,
-            message : "Pleasew provide a valid complaint ID"
+            message : "Please provide a valid complaint ID"
         });
     }
 
-    // Step 3: Find the position of the complaint
-    const complaintIndex = complaints.findIndex(
-        (item)=>item.id===complaintId
-    );
+    //step 3 : prepare DELETE query
+    const sql = `DELETE FROM complaints 
+                 WHERE id = ?`;
 
-    // Step 4: Check whether complaint exists
-    if(complaintIndex===-1)
+    // Step 4: Execute DELETE query
+    const [result] = await db.execute(sql,[complaintId]);
+
+    // Step 5: Check whether any complaint was deleted
+    if(result.affectedRows===0)
     {
         return res.status(404).json({
             success : true,
-            message : "Complaint is not found"
+            message : "Complaint not found"
         });
     }
-
-    // Step 5: Remove the complaint from the array
-    const deletedComplaint = complaints.splice(complaintIndex,1);
-
-    // Step 6: Send confirmation response
+    
+    // Step 6: Send success response
     return res.status(200).json({
         success : true,
         message : "Complaint deleted successfully",
-        complaint : deletedComplaint[0]
+        deletedComplaintId : complaintId
+    });
+    }
+    catch(error)
+    {
+        next(error);
+    }
+
 });
-})
 
 module.exports = router;
