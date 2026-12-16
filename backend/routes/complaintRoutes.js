@@ -13,82 +13,191 @@ router.use((req , res , next )=>{
     next();
 });
 
-// GET all complaints
-router.get("/", async (req, res, next) => {
-    try{
-        //step 1 : Get filters from url
-       const { status, category, search } = req.query;
 
-        //step 2 : Create conditions and values arrays
+// GET all complaints with filters, search, sorting and pagination
+
+router.get("/", async (req, res, next) => {
+    try {
+
+        // Step 1: Get filters from URL
+        const {
+            status,
+            category,
+            search,
+            sort,
+            page = "1",
+            limit = "10"
+        } = req.query;
+
+
+        // Step 2: Create conditions and values arrays
         const conditions = [];
         const values = [];
 
-        // Step 3: Add status condition if provided
-        if(status!=undefined)
-        {
-            if(typeof status !== "string" || !status.trim())
-            {
+
+        // Step 3: Validate and add status condition
+        if (status !== undefined) {
+
+            if (typeof status !== "string" || !status.trim()) {
                 return res.status(400).json({
-                    success : false,
-                    message : "Please provide s valid status"
+                    success: false,
+                    message: "Please provide a valid status"
                 });
             }
 
             conditions.push("status = ?");
             values.push(status.trim());
         }
-        // Step 4: Add category condition if provided
-        if(category !==undefined)
-        {
-            if(typeof category !== "string" || !category.trim())
-            {
+
+
+        // Step 4: Validate and add category condition
+        if (category !== undefined) {
+
+            if (typeof category !== "string" || !category.trim()) {
                 return res.status(400).json({
-                    success : false,
-                    message : "Please provide a valid category"
+                    success: false,
+                    message: "Please provide a valid category"
                 });
             }
-           conditions.push("category = ?");
+
+            conditions.push("category = ?");
             values.push(category.trim());
-        
         }
 
-        // Step: Add search condition if provided
-if (search !== undefined) {
 
-    if (typeof search !== "string" || !search.trim()) {
-        return res.status(400).json({
-            success: false,
-            message: "Please provide a valid search keyword"
-        });
-    }
+        // Step 5: Validate and add search condition
+        if (search !== undefined) {
 
-    conditions.push("(title LIKE ? OR location LIKE ?)");
+            if (typeof search !== "string" || !search.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid search keyword"
+                });
+            }
 
-    values.push(`%${search.trim()}%`);
-    values.push(`%${search.trim()}%`);
-}
-        // Step 5: Prepare SQL query
+            conditions.push("(title LIKE ? OR location LIKE ?)");
+
+            values.push(`%${search.trim()}%`);
+            values.push(`%${search.trim()}%`);
+        }
+
+
+        // Step 6: Validate page number
+        const pageNumber = Number(page);
+
+        if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Page must be a positive integer"
+            });
+        }
+
+
+        // Step 7: Validate limit
+        const limitNumber = Number(limit);
+
+        if (
+            !Number.isInteger(limitNumber) ||
+            limitNumber <= 0 ||
+            limitNumber > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Limit must be between 1 and 100"
+            });
+        }
+
+
+        // Step 8: Validate sorting
+        if (
+            sort !== undefined &&
+            (typeof sort !== "string" ||
+            !["latest", "oldest"].includes(sort))
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Sort must be latest or oldest"
+            });
+        }
+
+
+        // Step 9: Calculate offset
+        const offset = (pageNumber - 1) * limitNumber;
+
+
+        // Step 10: Prepare sorting order
+        const sortOrder = sort === "oldest" ? "ASC" : "DESC";
+
+
+        // Step 11: Prepare SQL query
         let sql = "SELECT * FROM complaints";
 
         if (conditions.length > 0) {
             sql += " WHERE " + conditions.join(" AND ");
         }
-        const [rows] = await db.execute(sql, values);
-        return res.status(200).json({
-            success : true,
-            message : "All complaints fetched successfully",
-            totalComplaints : rows.length,
-            complaints : rows
-        });
-    }
-    catch (error) {
-    console.log("Database error:", error);
-    console.log("Error code:", error.code);
-    console.log("Underlying errors:", error.errors);
 
-    next(error);
+
+        // Step 12: Add sorting and pagination
+        sql += ` ORDER BY created_at ${sortOrder} LIMIT ? OFFSET ?`;
+
+
+        // Step 13: Prepare query values
+        const queryValues = [
+            ...values,
+            limitNumber,
+            offset
+        ];
+
+
+// Step 14: Prepare COUNT query
+let countSql = "SELECT COUNT(*) AS total FROM complaints";
+
+// Apply the same filters to COUNT query
+if (conditions.length > 0) {
+    countSql += " WHERE " + conditions.join(" AND ");
 }
+
+// Step 15: Execute COUNT query
+const [countRows] = await db.execute(countSql, values);
+
+// Get total matching complaints
+const totalComplaints = Number(countRows[0].total);
+
+// Step 16: Calculate total pages
+const totalPages = Math.ceil(totalComplaints / limitNumber);
+
+
+
+        // Step 14: Execute SQL query
+        const [rows] = await db.execute(sql, queryValues);
+
+
+        // Step 15: Send successful response
+        
+return res.status(200).json({
+    success: true,
+    message: "All complaints fetched successfully",
+
+    totalComplaints: totalComplaints,
+    currentPage: pageNumber,
+    limit: limitNumber,
+    totalPages: totalPages,
+
+    complaints: rows
 });
+
+
+    }
+
+    catch (error) {
+
+        console.log("Database error:", error);
+        console.log("Error code:", error.code);
+
+        next(error);
+    }
+});
+
 
 
 
