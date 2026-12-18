@@ -25,6 +25,9 @@ const complaintRoutes = require("./routes/complaintRoutes");
 //Import errorHandler middleware
 const errorHandler = require("./middleware/errorHandler"); 
 
+const authRoutes = require('./routes/authRoutes');
+
+
 // Connect health routes to the application (mounting a router)
 app.use("/api/health",healthRoutes);
 
@@ -34,7 +37,11 @@ app.use("/api/complaints",complaintRoutes);
 //register the middleware
 app.use(errorHandler);
 
+app.use('/api/auth', authRoutes);
+
 // Step 8: Start the server
 app.listen(PORT,()=>{
     console.log(`Campus Care server is running at http://localhost:${PORT}`);
 });
+
+
