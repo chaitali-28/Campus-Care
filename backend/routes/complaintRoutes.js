@@ -5,8 +5,9 @@ const router = express.Router();
 
 const validateComplaint = require("../middleware/validateComplaint");
 const db = require("../config/db");
+const authenticateToken = require('../middleware/authMiddleware');
 
-
+router.use(authenticateToken);
 // Router-level middleware
 router.use((req , res , next )=>{
     console.log("Complaint router accessed");

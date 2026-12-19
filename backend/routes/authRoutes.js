@@ -3,6 +3,7 @@ const router = express.Router();
 
 const db = require('../config/db');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 // POST: Student Registration
 router.post('/register',async (req, res)=>{
@@ -96,4 +97,88 @@ router.post('/register',async (req, res)=>{
 
 });
 
+//post : student login
+
+router.post('/login',async (req, res)=>{
+
+    try{
+        // Get data from request body
+        const{ email, password } = req.body;
+
+        //check whether the fileds are provided
+        if(!email || !password)
+        {
+            return res.status(400).json({
+                success : false,
+                message : "Email and password are required"
+
+            });
+        }
+
+        //find user using eamil
+        const[users] = await db.execute(
+            'SELECT *FROM users WHERE email = ?',
+            [email.trim()]
+        );
+
+        //check whether user exists 
+        if(users.length===0)
+        {
+            return res.status(401).json({
+                success : false,
+                message : "Invalid eamil or password"
+            });
+        }
+
+        //Get user details
+        const user = users[0];
+
+        //Compare entered password with stored hash
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if(!isMatch)
+        {
+            return res.status(401).json({
+                success : false,
+                message : "Invalid email or password"
+            });
+        }
+
+        //Generate JWT token
+        const token = jwt.sign(
+            {
+            userId : user.id,
+            role : user.role
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn : '1h'
+            }
+        );
+
+        //send successful response
+        return res.status(200).json({
+            success : true,
+            message : 'Login successful',
+            token : token,
+            user : {
+                id : user.id,
+                name : user.name,
+                email : user.email,
+                role : user.role
+            }
+        });
+    }catch(error)
+    {
+        console.error('Login Error : ',error);
+
+        return res.status(500).json({
+            success : false,
+            message : "Internal server error"
+        });
+    }
+});
 module.exports = router;
