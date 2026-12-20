@@ -6,6 +6,7 @@ const router = express.Router();
 const validateComplaint = require("../middleware/validateComplaint");
 const db = require("../config/db");
 const authenticateToken = require('../middleware/authMiddleware');
+const authorizeRole = require('../middleware/authorizeRole');
 
 router.use(authenticateToken);
 // Router-level middleware
@@ -17,7 +18,7 @@ router.use((req , res , next )=>{
 
 // GET all complaints with filters, search, sorting and pagination
 
-router.get("/", async (req, res, next) => {
+router.get('/', authorizeRole('authority'), async (req, res) => {
     try {
 
         // Step 1: Get filters from URL
@@ -201,6 +202,35 @@ return res.status(200).json({
 
 
 
+// GET - Fetch complaints belonging to the logged-in student
+
+router.get('/my-complaints', authorizeRole('student'), async (req, res, next) => {
+    try {
+        // Step 1: Get logged-in student's ID from JWT
+        const userId = req.user.userId;
+
+        // Step 2: Prepare SQL query
+        const sql = `
+            SELECT *
+            FROM complaints
+            WHERE user_id = ?
+        `;
+
+        // Step 3: Execute query
+        const [complaints] = await db.execute(sql, [userId]);
+
+        // Step 4: Send response
+        return res.status(200).json({
+            success: true,
+            count: complaints.length,
+            complaints: complaints
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 
 // GET a particular complaint using its ID
 
@@ -256,15 +286,16 @@ router.post("/", validateComplaint, async (req, res, next) => {
 
     //prepare sql query
     const sql = `INSERT INTO complaints
-                 (title, category, location, description)
-                 VALUES(?, ?, ?, ?)`;
+                 (title, category, location, description, user_id)
+                 VALUES(?, ?, ?, ?, ?)`;
     
     // Step 3: Prepare values for placeholders             
     const values = [
         title.trim(),
         category.trim(),
         location.trim(),
-        description.trim()
+        description.trim(),
+        req.user.userId
     ];
     
     // Step 4: Execute the insert query
@@ -277,7 +308,8 @@ router.post("/", validateComplaint, async (req, res, next) => {
         category: category.trim(),
         location: location.trim(),
         description: description.trim(),
-        status: "Pending"
+        status: "Pending",
+        user_id: req.user.userId
     };
 
     // Step 5: Send success response
@@ -301,7 +333,11 @@ catch(error)
 
 // PUT - Update an existing complaint
 
-router.put("/:id", validateComplaint, async (req, res, next) => {
+router.put(
+    "/:id",
+    authorizeRole("student", "authority"),
+    validateComplaint,
+    async (req, res, next) => {
     try
     {
     // Step 1: Get complaint ID from URL
@@ -320,9 +356,9 @@ router.put("/:id", validateComplaint, async (req, res, next) => {
 
     // Step 4: Check whether complaint exists
     const [existingComplaint] = await db.execute(
-        "SELECT id FROM complaints WHERE id = ?",
-        [complaintId]
-    );
+    "SELECT id, user_id FROM complaints WHERE id = ?",
+    [complaintId]
+);
 
     if(existingComplaint.length===0)
     {
@@ -332,26 +368,62 @@ router.put("/:id", validateComplaint, async (req, res, next) => {
         });
     }
 
-    // Step 5: Prepare UPDATE SQL query
-    const sql = `UPDATE complaints
-    SET
-    title = ?,
-    category = ?,
-    location = ?,
-    description = ?
-    WHERE id = ?`;
+    // Check whether the student owns this complaint
+if (
+    req.user.role === "student" &&
+    Number(existingComplaint[0].user_id) !== Number(req.user.userId)
+) {
+    return res.status(403).json({
+        success: false,
+        message: "You are not allowed to update this complaint."
+    });
+}
 
-    // Step 6: Prepare values for placeholders
-    const values = [
+   // Step 5: Prepare UPDATE query based on user role
+
+let sql;
+let values;
+
+if (req.user.role === "student") {
+
+    sql = `UPDATE complaints
+           SET
+           title = ?,
+           category = ?,
+           location = ?,
+           description = ?
+           WHERE id = ? AND user_id = ?`;
+
+    values = [
+        title.trim(),
+        category.trim(),
+        location.trim(),
+        description.trim(),
+        complaintId,
+        req.user.userId
+    ];
+
+} else {
+
+    sql = `UPDATE complaints
+           SET
+           title = ?,
+           category = ?,
+           location = ?,
+           description = ?
+           WHERE id = ?`;
+
+    values = [
         title.trim(),
         category.trim(),
         location.trim(),
         description.trim(),
         complaintId
     ];
+}
 
-    // Step 7: Execute UPDATE query
-    const [result] = await db.execute(sql,values);
+// Step 6: Execute UPDATE query
+const [result] = await db.execute(sql, values);
 
     //Step 8: Fetch updated complaint
     const [updatedRows] = await db.execute(
@@ -375,48 +447,88 @@ catch(error)
 });
 
 
- // DELETE - Remove an existing complaint
-router.delete("/:id",async (req, res, next)=>{
-try{
-    // Step 1: Get complaint ID from URL
-    const complaintId = Number(req.params.id);
-    
-    if(!Number.isInteger(complaintId) || complaintId<=0)
-    {
-        return res.status(400).json({
-            success : false,
-            message : "Please provide a valid complaint ID"
-        });
-    }
 
-    //step 3 : prepare DELETE query
-    const sql = `DELETE FROM complaints 
-                 WHERE id = ?`;
+// DELETE - Remove an existing complaint
 
-    // Step 4: Execute DELETE query
-    const [result] = await db.execute(sql,[complaintId]);
+router.delete(
+    "/:id",
+    authorizeRole("student", "authority"),
+    async (req, res, next) => {
+        try {
+            // Step 1: Get complaint ID from URL
+            const complaintId = Number(req.params.id);
 
-    // Step 5: Check whether any complaint was deleted
-    if(result.affectedRows===0)
-    {
-        return res.status(404).json({
-            success : true,
-            message : "Complaint not found"
-        });
-    }
-    
-    // Step 6: Send success response
-    return res.status(200).json({
-        success : true,
-        message : "Complaint deleted successfully",
-        deletedComplaintId : complaintId
-    });
-    }
-    catch(error)
-    {
-        next(error);
-    }
+            // Step 2: Validate complaint ID
+            if (!Number.isInteger(complaintId) || complaintId <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid complaint ID"
+                });
+            }
 
-});
+            // Step 3: Check whether complaint exists
+            const [existingComplaint] = await db.execute(
+                "SELECT id, user_id FROM complaints WHERE id = ?",
+                [complaintId]
+            );
+
+            if (existingComplaint.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Complaint not found"
+                });
+            }
+
+            // Step 4: Check complaint ownership
+            if (
+                req.user.role === "student" &&
+                Number(existingComplaint[0].user_id) !== Number(req.user.userId)
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not allowed to delete this complaint."
+                });
+            }
+
+            // Step 5: Prepare DELETE query based on role
+            let sql;
+            let values;
+
+            if (req.user.role === "student") {
+                sql = `DELETE FROM complaints
+                       WHERE id = ? AND user_id = ?`;
+
+                values = [complaintId, req.user.userId];
+
+            } else {
+                sql = `DELETE FROM complaints
+                       WHERE id = ?`;
+
+                values = [complaintId];
+            }
+
+            // Step 6: Execute DELETE query
+            const [result] = await db.execute(sql, values);
+
+            // Step 7: Check whether complaint was deleted
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Complaint not found or could not be deleted"
+                });
+            }
+
+            // Step 8: Send success response
+            return res.status(200).json({
+                success: true,
+                message: "Complaint deleted successfully",
+                deletedComplaintId: complaintId
+            });
+
+        } catch (error) {
+            next(error);
+        }
+    }
+);
 
 module.exports = router;
