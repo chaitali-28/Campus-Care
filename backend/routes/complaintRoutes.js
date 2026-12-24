@@ -231,6 +231,39 @@ router.get('/my-complaints', authorizeRole('student'), async (req, res, next) =>
     }
 });
 
+// Get - View complaints assignes to the logged-in worker
+
+router.get(
+    "/assigned",
+    authorizeRole("worker"),
+    async (req, res, next) => {
+        try {
+            // step1 : Get logged-in worker's ID from jwt
+            const workerId = req.user.userId;
+
+            //step 2 : Fetch complaints assigned to this worker
+            const sql = `
+            SELECT * FROM complaints 
+            WHERE assigned_to = ?
+            `;
+
+            const[complaints] = await db.execute(sql,[workerId]);
+
+            //step 3 : Send response
+            return res.status(200).json({
+                success : true,
+                count : complaints.length,
+                complaints : complaints
+            });
+
+        }
+        catch(error)
+        {
+            next(error);
+        }
+    }
+
+);
 
 // GET a particular complaint using its ID
 
@@ -328,8 +361,228 @@ catch(error)
 
 });
 
+//Post - Assign a complaint to a worker
+
+router.post("/:id/assign",
+    authorizeRole("authority"),
+    async(req, res, next)=>{
+        try {
+            //step 1 : Get complaint ID from url
+            const complaintId = Number(req.params.id);
+            
+            // step2 : Validate complaint ID
+            if(!Number.isInteger(complaintId) || complaintId<=0)
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Please provide a valid complaint ID"
+                });
+            }
+
+           // Step 3: Get worker ID from request body
+console.log("Request body:", req.body);
+
+const workerId = Number(req.body.workerId);
+
+// Debugging
+console.log("Converted worker ID:", workerId);
+console.log("Is integer:", Number.isInteger(workerId));
+console.log("Is greater than zero:", workerId > 0);
+
+// Step 4: Validate worker ID
+if (!Number.isInteger(workerId) || workerId <= 0) {
+    return res.status(400).json({
+        success: false,
+        message: "Please provide a valid worker ID"
+    });
+}
+
+            //step 5 : Check whether complaint exists
+            const[existingComplaint] = await db.execute(
+                "SELECT id FROM complaints WHERE id = ?",
+                [complaintId]
+            );
+
+            if(existingComplaint.length === 0)
+            {
+                return res.status(404).json({
+                    success : false,
+                    message : "Complaint not found"
+                });
+            }
+
+            //step 6 : Check whether the user exists and is a worker
+            const[worker] = await db.execute(
+                "SELECT id, name FROM users WHERE id = ? AND role = ?",
+                [workerId, "worker"]
+            );
+
+            if(worker.length === 0)
+            {
+                return res.status(404).json({
+                    success : false,
+                    message : "Worker not found. Please provide a valid worker ID."
+                });
+            }
+
+            //step 7 : Assign worker to complaint
+            const sql = `
+            UPDATE complaints
+            SET assigned_to = ?
+            WHERE id = ?
+            `;
+
+            await db.execute(sql, [workerId, complaintId]);
+
+            //step 8 : Fetch updated complaint
+            const [updatedComplaint] = await db.execute(
+                "SELECT *FROM complaints WHERE id = ?",
+                [complaintId]
+            );
+
+            //step 9 : Send success response
+            return res.status(200).json({
+                success : true,
+                message : "Worker assigned successfully",
+                assignedWorker : worker[0]
+            });
+
+        }
+        catch(error)
+        {
+            next(error);
+        }
+        
+    });
 
 
+ // Put - Update complaint progress (Worker only)
+ 
+ router.put(
+    "/:id/status",
+    authorizeRole("worker"),
+    async (req, res, next) =>{
+        try
+        {
+            //step 1 : Get complaint ID from url
+            const complaintId = Number(req.params.id);
+            //step2 : Validate comaplaint Id 
+            if(!Number.isInteger(complaintId) || complaintId <= 0)
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Please provide a valid complaint ID"
+                });
+
+        
+            }
+            //step 3 : Get requested status from request body
+            const { status } = req.body;
+
+            //step 4 : Validate requested status
+            const validStatuses = ["In Progress", "Work Completed"];
+
+            if(!validStatuses.includes(status))
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Invalid status. Workers can only select In Progress or Work Completed."
+                });
+            }
+
+            //step 5 : Get the existing complaint
+            const[existingComplaint] = await db.execute(
+                `SELECT id, assigned_to, status
+                FROM complaints
+                WHERE id = ?`,
+                [complaintId]
+            );
+
+            if((existingComplaint.length === 0))
+            {
+                return res.status(404).json({
+                    success : false,
+                    message : "Complaint not found"
+                });
+            }
+
+            //step 6 : Check whether this complaint belongs to the logged-in worker
+            if(Number(existingComplaint[0].assigned_to)!== Number(req.user.userId))
+            {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not allowed to update this complaint."
+                });
+            }
+
+           // Step 7: Determine the next allowed status
+const currentStatus = existingComplaint[0].status;
+
+let nextStatus;
+
+if (currentStatus === "Pending") {
+    nextStatus = "In Progress";
+}
+else if (currentStatus === "In Progress") {
+    nextStatus = "Work Completed";
+}
+else {
+    return res.status(400).json({
+        success: false,
+        message: "This complaint cannot be updated further by the worker."
+    });
+}
+            //step 8 : Check the status transition
+            if(status !== nextStatus)
+            {
+               return res.status(400).json({
+                    success: false,
+                    message: `Invalid transition. The next allowed status is ${nextStatus}.`
+                }); 
+            }
+
+            //step 9 : Update the complaint status
+            const[result] = await db.execute(
+                `UPDATE complaints
+                SET status = ?
+                WHERE id = ?
+                AND assigned_to = ?
+                AND status = ?`,
+                [
+                    status,
+                    complaintId,
+                    req.user.userId,
+                    currentStatus
+                ]
+            );
+
+            if (result.affectedRows === 0) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Complaint status changed or could not be updated. Please try again."
+                });
+            }
+
+            // Step 10: Fetch updated complaint
+            const [updatedComplaint] = await db.execute(
+                "SELECT * FROM complaints WHERE id = ?",
+                [complaintId]
+            );
+
+            // Step 11: Send response
+            return res.status(200).json({
+                success: true,
+                message: "Complaint status updated successfully",
+                complaint: updatedComplaint[0]
+            });
+
+        } catch (error) {
+            next(error);
+        }
+    }
+);
+
+       
 
 // PUT - Update an existing complaint
 
