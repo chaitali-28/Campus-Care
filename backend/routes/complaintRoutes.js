@@ -265,6 +265,110 @@ router.get(
 
 );
 
+//Get - View complaint status history
+
+router.get(
+    "/:id/history",
+    authorizeRole("student", "worker", "authority"),
+    async (req, res, next) =>{
+        try {
+            //step 1 : Get complaint ID from url
+            const complaint_id = Number(req.params.id);
+
+            //step 2 : Validate complaint ID
+
+            if(!Number.isInteger(complaint_id) || complaint_id <= 0)
+            {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid complaint ID."
+                });
+            }
+
+             // Step 3: Check whether complaint exists
+
+            const [existingComplaint] = await db.execute(
+                `SELECT id, user_id, assigned_to
+                 FROM complaints
+                 WHERE id = ?`,
+                [complaint_id]
+            );
+
+            if (existingComplaint.length === 0) {
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Complaint not found."
+                });
+
+            }
+
+            // Step 4: Get logged-in user's ID and role
+
+            const userId = req.user.userId;
+            const userRole = req.user.role;
+
+
+            // Step 5: Check student ownership
+
+            if (
+                userRole === "student" &&
+                Number(existingComplaint[0].user_id) !== Number(userId)
+            ) {
+
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not allowed to view this complaint history."
+                });
+
+            }
+
+
+            // Step 6: Check worker assignment
+
+            if (
+                userRole === "worker" &&
+                Number(existingComplaint[0].assigned_to) !== Number(userId)
+            ) {
+
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not allowed to view this complaint history."
+                });
+
+            }
+            // Step 7: Fetch complaint status history
+
+            const [history] = await db.execute(
+                `SELECT *
+                 FROM complaint_status_history
+                 WHERE complaint_id = ?
+                 ORDER BY changed_at ASC, id ASC`,
+                [complaint_id]
+            );
+
+            // Step 8: Send response
+
+            return res.status(200).json({
+
+                success: true,
+
+                complaintId: complaint_id,
+
+                count: history.length,
+
+                history: history
+
+            });
+
+        }
+        catch(error)
+        {
+            next(error)
+        }
+    }
+);
+
 // GET a particular complaint using its ID
 
 router.get("/:id", async (req, res, next) => {
@@ -310,56 +414,120 @@ router.get("/:id", async (req, res, next) => {
 });
 
 
+
 // POST - Create a new complaint
 
 router.post("/", validateComplaint, async (req, res, next) => {
-    try{
-    // Step 1: Get validated data from request body
-    const { title, category, location, description } = req.body;
 
-    //prepare sql query
-    const sql = `INSERT INTO complaints
-                 (title, category, location, description, user_id)
-                 VALUES(?, ?, ?, ?, ?)`;
-    
-    // Step 3: Prepare values for placeholders             
-    const values = [
-        title.trim(),
-        category.trim(),
-        location.trim(),
-        description.trim(),
-        req.user.userId
-    ];
-    
-    // Step 4: Execute the insert query
-    const [result] = await db.execute(sql, values);
+    let connection;
+    let transactionStarted = false;
 
-    // Step 5: Create a new complaint object
-    const newComplaint = {
-        id: result.insertId,
-        title: title.trim(),
-        category: category.trim(),
-        location: location.trim(),
-        description: description.trim(),
-        status: "Pending",
-        user_id: req.user.userId
-    };
+    try {
 
-    // Step 5: Send success response
-    return res.status(201).json({
-        success: true,
-        message: "Complaint submitted successfully",
-        complaint: newComplaint
-    });
+        // Step 1: Get validated data from request body
+        const { title, category, location, description } = req.body;
 
-}
-catch(error)
-{
-    // Forward database errors to error-handling middleware
-    next(error);
-}
+        // Step 2: Get a dedicated database connection
+        connection = await db.getConnection();
+
+        // Step 3: Start transaction
+        await connection.beginTransaction();
+        transactionStarted = true;
+
+        // Step 4: Prepare complaint INSERT query
+        const sql = `
+            INSERT INTO complaints
+            (title, category, location, description, user_id)
+            VALUES (?, ?, ?, ?, ?)
+        `;
+
+        // Step 5: Prepare values
+        const values = [
+            title.trim(),
+            category.trim(),
+            location.trim(),
+            description.trim(),
+            req.user.userId
+        ];
+
+        // Step 6: Insert complaint
+        const [result] = await connection.execute(sql, values);
+
+        // Step 7: Get newly generated complaint ID
+        const complaintId = result.insertId;
+
+        // Step 8: Prepare initial history INSERT query
+        const historySql = `
+            INSERT INTO complaint_status_history
+            (complaint_id, old_status, new_status, changed_by, comment)
+            VALUES (?, ?, ?, ?, ?)
+        `;
+
+        // Step 9: Prepare initial history values
+        const historyValues = [
+            complaintId,
+            null,
+            "Pending",
+            req.user.userId,
+            "Complaint submitted by student."
+        ];
+
+        // Step 10: Insert initial status history
+        await connection.execute(historySql, historyValues);
+
+        // Step 11: Commit transaction
+        await connection.commit();
+        transactionStarted = false;
+
+        // Step 12: Create complaint response object
+        const newComplaint = {
+            id: complaintId,
+            title: title.trim(),
+            category: category.trim(),
+            location: location.trim(),
+            description: description.trim(),
+            status: "Pending",
+            user_id: req.user.userId
+        };
+
+        // Step 13: Send success response
+        return res.status(201).json({
+            success: true,
+            message: "Complaint submitted successfully",
+            complaint: newComplaint
+        });
+
+    }
+    catch (error) {
+
+        // Rollback if transaction is still active
+        if (connection && transactionStarted) {
+
+            try {
+                await connection.rollback();
+            }
+            catch (rollbackError) {
+                next(rollbackError);
+                return;
+            }
+
+        }
+
+        // Forward error to error-handling middleware
+        next(error);
+
+    }
+    finally {
+
+        // Release connection back to the connection pool
+        if (connection) {
+            connection.release();
+        }
+
+    }
 
 });
+
 
 //Post - Assign a complaint to a worker
 
@@ -456,249 +624,466 @@ if (!Number.isInteger(workerId) || workerId <= 0) {
     });
 
 
- // Put - Update complaint progress (Worker only)
  
- router.put(
+// PUT - Update complaint progress (Worker only)
+
+router.put(
     "/:id/status",
     authorizeRole("worker"),
-    async (req, res, next) =>{
-        try
-        {
-            //step 1 : Get complaint ID from url
+    async (req, res, next) => {
+
+        try {
+
+            // Step 1: Get complaint ID from URL
+
             const complaintId = Number(req.params.id);
-            //step2 : Validate comaplaint Id 
-            if(!Number.isInteger(complaintId) || complaintId <= 0)
-            {
+
+
+            // Step 2: Validate complaint ID
+
+            if (!Number.isInteger(complaintId) || complaintId <= 0) {
+
                 return res.status(400).json({
-                    success : false,
-                    message : "Please provide a valid complaint ID"
+                    success: false,
+                    message: "Please provide a valid complaint ID"
                 });
 
-        
             }
-            //step 3 : Get requested status from request body
-            const { status } = req.body;
 
-            //step 4 : Validate requested status
+
+            // Step 3: Get requested status from request body
+
+            const { status } = req.body || {};
+
+
+            // Step 4: Validate requested status
+
             const validStatuses = ["In Progress", "Work Completed"];
 
-            if(!validStatuses.includes(status))
-            {
+            if (!validStatuses.includes(status)) {
+
                 return res.status(400).json({
-                    success : false,
-                    message : "Invalid status. Workers can only select In Progress or Work Completed."
+                    success: false,
+                    message: "Invalid status. Workers can only select In Progress or Work Completed."
                 });
+
             }
 
-            //step 5 : Get the existing complaint
-            const[existingComplaint] = await db.execute(
+
+            // Step 5: Get existing complaint
+
+            const [existingComplaint] = await db.execute(
                 `SELECT id, assigned_to, status
-                FROM complaints
-                WHERE id = ?`,
+                 FROM complaints
+                 WHERE id = ?`,
                 [complaintId]
             );
 
-            if((existingComplaint.length === 0))
-            {
+
+            if (existingComplaint.length === 0) {
+
                 return res.status(404).json({
-                    success : false,
-                    message : "Complaint not found"
+                    success: false,
+                    message: "Complaint not found"
                 });
+
             }
 
-            //step 6 : Check whether this complaint belongs to the logged-in worker
-            if(Number(existingComplaint[0].assigned_to)!== Number(req.user.userId))
-            {
+
+            // Step 6: Check whether complaint belongs to logged-in worker
+
+            if (
+                Number(existingComplaint[0].assigned_to) !==
+                Number(req.user.userId)
+            ) {
+
                 return res.status(403).json({
                     success: false,
                     message: "You are not allowed to update this complaint."
                 });
+
             }
 
-           // Step 7: Determine the next allowed status
-const currentStatus = existingComplaint[0].status;
 
-let nextStatus;
+            // Step 7: Determine next allowed status
 
-if (currentStatus === "Pending") {
-    nextStatus = "In Progress";
-}
-else if (currentStatus === "In Progress") {
-    nextStatus = "Work Completed";
-}
-else {
-    return res.status(400).json({
-        success: false,
-        message: "This complaint cannot be updated further by the worker."
-    });
-}
-            //step 8 : Check the status transition
-            if(status !== nextStatus)
-            {
-               return res.status(400).json({
+            const currentStatus = existingComplaint[0].status;
+
+            let nextStatus;
+
+            if (currentStatus === "Pending") {
+
+                nextStatus = "In Progress";
+
+            }
+            else if (currentStatus === "In Progress") {
+
+                nextStatus = "Work Completed";
+
+            }
+            else {
+
+                return res.status(400).json({
+                    success: false,
+                    message: "This complaint cannot be updated further by the worker."
+                });
+
+            }
+
+
+            // Step 8: Validate status transition
+
+            if (status !== nextStatus) {
+
+                return res.status(400).json({
                     success: false,
                     message: `Invalid transition. The next allowed status is ${nextStatus}.`
-                }); 
-            }
-
-            //step 9 : Update the complaint status
-            const[result] = await db.execute(
-                `UPDATE complaints
-                SET status = ?
-                WHERE id = ?
-                AND assigned_to = ?
-                AND status = ?`,
-                [
-                    status,
-                    complaintId,
-                    req.user.userId,
-                    currentStatus
-                ]
-            );
-
-            if (result.affectedRows === 0) {
-                return res.status(409).json({
-                    success: false,
-                    message: "Complaint status changed or could not be updated. Please try again."
                 });
+
             }
 
-            // Step 10: Fetch updated complaint
-            const [updatedComplaint] = await db.execute(
-                "SELECT * FROM complaints WHERE id = ?",
-                [complaintId]
-            );
 
-            // Step 11: Send response
-            return res.status(200).json({
-                success: true,
-                message: "Complaint status updated successfully",
-                complaint: updatedComplaint[0]
-            });
+            // Step 9: Get dedicated database connection
 
-        } catch (error) {
-            next(error);
+            const connection = await db.getConnection();
+
+            try {
+
+                // Step 10: Start transaction
+
+                await connection.beginTransaction();
+
+
+                // Step 11: Update complaint status
+
+                const [result] = await connection.execute(
+                    `UPDATE complaints
+                     SET status = ?
+                     WHERE id = ?
+                     AND assigned_to = ?
+                     AND status = ?`,
+                    [
+                        status,
+                        complaintId,
+                        req.user.userId,
+                        currentStatus
+                    ]
+                );
+
+
+                // Step 12: Check whether update happened
+
+                if (result.affectedRows === 0) {
+
+                    await connection.rollback();
+
+                    return res.status(409).json({
+                        success: false,
+                        message: "Complaint status changed or could not be updated. Please try again."
+                    });
+
+                }
+
+
+                // Step 13: Insert status change into history table
+
+                const historySql = `
+                    INSERT INTO complaint_status_history
+                    (complaint_id, old_status, new_status, changed_by, comment)
+                    VALUES (?, ?, ?, ?, ?)
+                `;
+
+                const historyValues = [
+                    complaintId,
+                    currentStatus,
+                    status,
+                    req.user.userId,
+                    "Worker updated complaint progress."
+                ];
+
+                await connection.execute(historySql, historyValues);
+
+
+                // Step 14: Fetch updated complaint
+
+                const [updatedComplaint] = await connection.execute(
+                    "SELECT * FROM complaints WHERE id = ?",
+                    [complaintId]
+                );
+
+
+                // Step 15: Commit transaction
+
+                await connection.commit();
+
+
+                // Step 16: Send response
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Complaint status updated successfully",
+                    complaint: updatedComplaint[0]
+                });
+
+
+            }
+            catch (error) {
+
+                // Rollback if any transaction operation fails
+
+                await connection.rollback();
+
+                next(error);
+
+            }
+            finally {
+
+                // Release connection back to pool
+
+                connection.release();
+
+            }
+
         }
+        catch (error) {
+
+            next(error);
+
+        }
+
     }
 );
 
-//put - review completed complaint (Authority only)
 
-router.put("/:id/review",
+// PUT - Review completed complaint (Authority only)
+
+router.put(
+    "/:id/review",
     authorizeRole("authority"),
-    async (req, res, next)=>{
-        try{
-            //step 1 Get complaint id from url 
+    async (req, res, next) => {
+
+        let connection;
+        let transactionStarted = false;
+
+        try {
+
+            // Step 1: Get complaint ID from URL
+
             const complaintId = Number(req.params.id);
 
-            //step 2 : Validate the complaint id
-            if(!Number.isInteger(complaintId) || complaintId <= 0)
-            {
+
+            // Step 2: Validate complaint ID
+
+            if (!Number.isInteger(complaintId) || complaintId <= 0) {
+
                 return res.status(400).json({
-                    success : false,
-                    message : "please provide a valid complaint ID."
+                    success: false,
+                    message: "Please provide a valid complaint ID."
                 });
+
             }
 
-            //step 3 : Get decision and comment from request body
+
+            // Step 3: Get decision and review comment
+
             const { decision, reviewComment } = req.body || {};
-            // step 4 : Validate decison 
+
+
+            // Step 4: Validate decision
+
             const validDecisions = ["Resolved", "In Progress"];
 
-            if(!validDecisions.includes(decision))
-            {
-                return res.status(400).json({
-                    success : false,
-                    message : "Invalid decision. Authority can select Resolved or In Progess."
+            if (!validDecisions.includes(decision)) {
 
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid decision. Authority can select Resolved or In Progress."
                 });
+
             }
 
-            //step 5 : Validate review comment
-            if(
+
+            // Step 5: Validate review comment
+
+            if (
                 typeof reviewComment !== "string" ||
                 reviewComment.trim() === ""
-            ){
+            ) {
+
                 return res.status(400).json({
-                    success : false,
-                    message : "Please provide a review comment."
+                    success: false,
+                    message: "Please provide a review comment."
                 });
+
             }
 
-            //step 6 : Check whether complaint exists
-            const [existingComplaint] = await db.execute(
+
+            // Step 6: Get dedicated database connection
+
+            connection = await db.getConnection();
+
+
+            // Step 7: Start transaction
+
+            await connection.beginTransaction();
+            transactionStarted = true;
+
+
+            // Step 8: Fetch complaint and lock its row
+
+            const [existingComplaint] = await connection.execute(
                 `SELECT id, status
-                FROM complaints
-                WHERE id = ?`,
+                 FROM complaints
+                 WHERE id = ?
+                 FOR UPDATE`,
                 [complaintId]
             );
 
-            if(existingComplaint.length === 0)
-            {
-                return res.status(400).json({
-                    success : false,
-                    message : "Compliant not found."
+
+            // Step 9: Check whether complaint exists
+
+            if (existingComplaint.length === 0) {
+
+                await connection.rollback();
+                transactionStarted = false;
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Complaint not found."
                 });
+
             }
 
-            //check current complaint status
-            if(existingComplaint[0].status !== "Work Completed")
-            {
-                return res.status(400).json({
-                    success : false,
-                    message : "Only completed complaints can be reviewed."
 
+            // Step 10: Check current complaint status
+
+            const currentStatus = existingComplaint[0].status;
+
+            if (currentStatus !== "Work Completed") {
+
+                await connection.rollback();
+                transactionStarted = false;
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Only completed complaints can be reviewed."
                 });
+
             }
 
-            //Get logged-in authority ID
+
+            // Step 11: Get logged-in authority ID
+
             const authorityId = req.user.userId;
-            
-            //update complaint review details
-            const [result] = await db.execute(
+
+
+            // Step 12: Update complaint review details
+
+            const [result] = await connection.execute(
                 `UPDATE complaints
-                SET status = ?,
-                review_comment = ?,
-                reviewed_by = ?,
-                reviewed_At = CURRENT_TIMESTAMP
-                WHERE id = ?
-                AND status = 'Work Completed'`,
-                [decision,
-                reviewComment.trim(),
-                authorityId,
-                complaintId
+                 SET status = ?,
+                     review_comment = ?,
+                     reviewed_by = ?,
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE id = ?
+                 AND status = 'Work Completed'`,
+                [
+                    decision,
+                    reviewComment.trim(),
+                    authorityId,
+                    complaintId
                 ]
             );
 
-            //Check whether update happened
-            if(result.affectedRows === 0)
-            {
+
+            // Step 13: Check whether update happened
+
+            if (result.affectedRows === 0) {
+
+                await connection.rollback();
+                transactionStarted = false;
+
                 return res.status(409).json({
-                    success : false,
-                    message : "Complaint status changed or could not be reviewed. Please try again."
+                    success: false,
+                    message: "Complaint status changed or could not be reviewed. Please try again."
                 });
+
             }
 
-            // Fetch updated complaint
-            const [updatedComplaint] = await db.execute(
-               `SELECT *
-                FROM complaints
-                WHERE id = ?`,
+
+            // Step 14: Insert authority decision into history table
+
+            const historySql = `
+                INSERT INTO complaint_status_history
+                (complaint_id, old_status, new_status, changed_by, comment)
+                VALUES (?, ?, ?, ?, ?)
+            `;
+
+            const historyValues = [
+                complaintId,
+                currentStatus,
+                decision,
+                authorityId,
+                reviewComment.trim()
+            ];
+
+            await connection.execute(historySql, historyValues);
+
+
+            // Step 15: Fetch updated complaint
+
+            const [updatedComplaint] = await connection.execute(
+                `SELECT *
+                 FROM complaints
+                 WHERE id = ?`,
                 [complaintId]
             );
 
-            //Send response
+
+            // Step 16: Commit transaction
+
+            await connection.commit();
+            transactionStarted = false;
+
+
+            // Step 17: Send response
+
             return res.status(200).json({
-                success : true,
-                message : "Complaint reviewed successfully.",
-                complaint : updatedComplaint[0]
+                success: true,
+                message: "Complaint reviewed successfully.",
+                complaint: updatedComplaint[0]
             });
 
         }
-        catch(error)
-        {
-            next (error);
+        catch (error) {
+
+            // Rollback if transaction is still active
+
+            if (connection && transactionStarted) {
+
+                try {
+                    await connection.rollback();
+                }
+                catch (rollbackError) {
+                    next(rollbackError);
+                    return;
+                }
+
+            }
+
+            next(error);
+
         }
+        finally {
+
+            // Release database connection
+
+            if (connection) {
+                connection.release();
+            }
+
+        }
+
     }
 );
 
