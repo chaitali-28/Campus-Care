@@ -582,6 +582,126 @@ else {
     }
 );
 
+//put - review completed complaint (Authority only)
+
+router.put("/:id/review",
+    authorizeRole("authority"),
+    async (req, res, next)=>{
+        try{
+            //step 1 Get complaint id from url 
+            const complaintId = Number(req.params.id);
+
+            //step 2 : Validate the complaint id
+            if(!Number.isInteger(complaintId) || complaintId <= 0)
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "please provide a valid complaint ID."
+                });
+            }
+
+            //step 3 : Get decision and comment from request body
+            const { decision, reviewComment } = req.body || {};
+            // step 4 : Validate decison 
+            const validDecisions = ["Resolved", "In Progress"];
+
+            if(!validDecisions.includes(decision))
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Invalid decision. Authority can select Resolved or In Progess."
+
+                });
+            }
+
+            //step 5 : Validate review comment
+            if(
+                typeof reviewComment !== "string" ||
+                reviewComment.trim() === ""
+            ){
+                return res.status(400).json({
+                    success : false,
+                    message : "Please provide a review comment."
+                });
+            }
+
+            //step 6 : Check whether complaint exists
+            const [existingComplaint] = await db.execute(
+                `SELECT id, status
+                FROM complaints
+                WHERE id = ?`,
+                [complaintId]
+            );
+
+            if(existingComplaint.length === 0)
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Compliant not found."
+                });
+            }
+
+            //check current complaint status
+            if(existingComplaint[0].status !== "Work Completed")
+            {
+                return res.status(400).json({
+                    success : false,
+                    message : "Only completed complaints can be reviewed."
+
+                });
+            }
+
+            //Get logged-in authority ID
+            const authorityId = req.user.userId;
+            
+            //update complaint review details
+            const [result] = await db.execute(
+                `UPDATE complaints
+                SET status = ?,
+                review_comment = ?,
+                reviewed_by = ?,
+                reviewed_At = CURRENT_TIMESTAMP
+                WHERE id = ?
+                AND status = 'Work Completed'`,
+                [decision,
+                reviewComment.trim(),
+                authorityId,
+                complaintId
+                ]
+            );
+
+            //Check whether update happened
+            if(result.affectedRows === 0)
+            {
+                return res.status(409).json({
+                    success : false,
+                    message : "Complaint status changed or could not be reviewed. Please try again."
+                });
+            }
+
+            // Fetch updated complaint
+            const [updatedComplaint] = await db.execute(
+               `SELECT *
+                FROM complaints
+                WHERE id = ?`,
+                [complaintId]
+            );
+
+            //Send response
+            return res.status(200).json({
+                success : true,
+                message : "Complaint reviewed successfully.",
+                complaint : updatedComplaint[0]
+            });
+
+        }
+        catch(error)
+        {
+            next (error);
+        }
+    }
+);
+
        
 
 // PUT - Update an existing complaint
