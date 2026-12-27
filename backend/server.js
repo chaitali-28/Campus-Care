@@ -27,6 +27,8 @@ const errorHandler = require("./middleware/errorHandler");
 
 const authRoutes = require('./routes/authRoutes');
 
+const notificationRoutes = require("./routes/notificationRoutes");
+
 
 // Connect health routes to the application (mounting a router)
 app.use("/api/health",healthRoutes);
@@ -34,10 +36,16 @@ app.use("/api/health",healthRoutes);
 // Connect complaint routes to the application (mounting a router)
 app.use("/api/complaints",complaintRoutes);
 
+//register notification route
+app.use("/api/notifications", notificationRoutes);
+
+app.use('/api/auth', authRoutes);
+
 //register the middleware
 app.use(errorHandler);
 
-app.use('/api/auth', authRoutes);
+
+
 
 // Step 8: Start the server
 app.listen(PORT,()=>{
