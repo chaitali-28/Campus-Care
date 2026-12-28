@@ -1,12 +1,21 @@
 //step 1 : Import Express
 const express = require("express");
 
+const cors = require("cors");
+
 // Step 2: Create an Express application
 const app = express();
 
 // Step 3: Define the port number
 const PORT = 5000;
 
+// Enable CORS for frontend
+app.use(cors({
+    origin: [
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ]
+}));
 // Step 4: Middleware to read JSON data //(Biult in middleware)
 app.use(express.json());
 
@@ -15,6 +24,8 @@ app.use((req, res, next)=>{
     console.log(`${req.method} ${req.url}`);
     next();
 });
+
+
 
 // Import health routes
 const healthRoutes = require("./routes/healthRoutes");

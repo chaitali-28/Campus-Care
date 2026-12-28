@@ -475,6 +475,24 @@ router.post("/", validateComplaint, async (req, res, next) => {
         // Step 10: Insert initial status history
         await connection.execute(historySql, historyValues);
 
+        // Step 11: Create notification for the student
+const notificationSql = `
+    INSERT INTO notifications
+    (user_id, complaint_id, message)
+    VALUES (?, ?, ?)
+`;
+
+const notificationValues = [
+    req.user.userId,
+    complaintId,
+    `Your complaint "${title.trim()}" has been submitted successfully.`
+];
+
+await connection.execute(
+    notificationSql,
+    notificationValues
+);
+
         // Step 11: Commit transaction
         await connection.commit();
         transactionStarted = false;
