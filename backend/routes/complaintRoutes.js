@@ -549,132 +549,278 @@ await connection.execute(
 
 //Post - Assign a complaint to a worker
 
-router.post("/:id/assign",
-    authorizeRole("authority"),
-    async(req, res, next)=>{
-        try {
-            //step 1 : Get complaint ID from url
-            const complaintId = Number(req.params.id);
+// router.post("/:id/assign",
+//     authorizeRole("authority"),
+//     async(req, res, next)=>{
+//         try {
+//             //step 1 : Get complaint ID from url
+//             const complaintId = Number(req.params.id);
             
-            // step2 : Validate complaint ID
-            if(!Number.isInteger(complaintId) || complaintId<=0)
-            {
+//             // step2 : Validate complaint ID
+//             if(!Number.isInteger(complaintId) || complaintId<=0)
+//             {
+//                 return res.status(400).json({
+//                     success : false,
+//                     message : "Please provide a valid complaint ID"
+//                 });
+//             }
+
+//            // Step 3: Get worker ID from request body
+
+// const workerId = Number(req.body.workerId);
+
+// // Step 4: Validate worker ID
+// if (!Number.isInteger(workerId) || workerId <= 0) {
+//     return res.status(400).json({
+//         success: false,
+//         message: "Please provide a valid worker ID"
+//     });
+// }
+//            //5 : Get a ddedicated db connection   
+//            connection = await db.getConnection();
+
+//            //6 : Start transaction
+//            await connection.beginTransaction();
+//            transactionStarted = true;
+
+//             //step 7 : Check whether complaint exists
+//             const[existingComplaint] = await db.execute(
+//                 "SELECT id FROM complaints WHERE id = ? FOR UPDATE",
+//                 [complaintId]
+//             );
+
+//             if(existingComplaint.length === 0)
+//             {
+//                 await connection.rollback();
+//                 transactionStarted = false;
+
+//                 return res.status(404).json({
+//                     success : false,
+//                     message : "Complaint not found"
+//                 });
+//             }
+
+//             //step 8 : Check whether the user exists and is a worker
+//             const[worker] = await db.execute(
+//                 "SELECT id, name FROM users WHERE id = ? AND role = ?",
+//                 [workerId, "worker"]
+//             );
+
+//             if(worker.length === 0)
+//             {
+//                 await db.connection.rollback();
+//                 transactionStarted = false;
+
+//                 return res.status(404).json({
+//                     success : false,
+//                     message : "Worker not found. Please provide a valid worker ID."
+//                 });
+//             }
+
+//             //step 9 : Assign worker to complaint
+//             const updatesql = `
+//             UPDATE complaints
+//             SET assigned_to = ?
+//             WHERE id = ?
+//             `;
+
+//             await connection.execute(
+//             updatesql,
+//             [workerId, complaintId]);
+
+//             //10 : Create notification fro the assigned worker
+//             const notificationSql = `
+//             INSERT INTO notifications
+//             (user_id, complaint_id, message)
+//             VALUES(?, ?, ?)
+//             `;
+//             const message = "A new complaint has been assigned to you";
+
+//             await connection.execute(
+//                 notificationSql,
+//                 [workerId, complaintId, message]
+//             );
+
+//             //step 11 : Fetch updated complaint
+//             const [updatedComplaint] = await connection.execute(
+//                 "SELECT *FROM complaints WHERE id = ?",
+//                 [complaintId]
+//             );
+
+//             //12 : Commit transaction
+//             await connection.commit();
+//             transactionStarted = false;
+
+//             //step 13 : Send success response
+//             return res.status(200).json({
+//                 success : true,
+//                 message : "Worker assigned successfully",
+//                 assignedWorker : worker[0]
+//             });
+
+//         }
+//          catch (error) {
+
+//             // Rollback if transaction is still active
+//             if (connection && transactionStarted) {
+//                 await connection.rollback();
+//                 transactionStarted = false;
+//             }
+
+//             next(error);
+//         }
+//         finally {
+
+//             // Release database connection
+//             if (connection) {
+//                 connection.release();
+//             }
+//         }
+
+//     }
+// );
+
+
+// POST - Assign a complaint to a worker
+
+router.post(
+    "/:id/assign",
+    authorizeRole("authority"),
+    async (req, res, next) => {
+
+        let connection;
+        let transactionStarted = false;
+
+        try {
+
+            // Step 1: Get complaint ID from URL
+            const complaintId = Number(req.params.id);
+
+            if (!Number.isInteger(complaintId) || complaintId <= 0) {
                 return res.status(400).json({
-                    success : false,
-                    message : "Please provide a valid complaint ID"
+                    success: false,
+                    message: "Please provide a valid complaint ID"
                 });
             }
 
-           // Step 3: Get worker ID from request body
+            // Step 2: Get worker ID from request body
+            const workerId = Number(req.body.workerId);
 
-const workerId = Number(req.body.workerId);
+            if (!Number.isInteger(workerId) || workerId <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid worker ID"
+                });
+            }
 
-// Step 4: Validate worker ID
-if (!Number.isInteger(workerId) || workerId <= 0) {
-    return res.status(400).json({
-        success: false,
-        message: "Please provide a valid worker ID"
-    });
-}
-           //5 : Get a ddedicated db connection   
-           connection = await db.getConnection();
+            // Step 3: Get dedicated database connection
+            connection = await db.getConnection();
 
-           //6 : Start transaction
-           await connection.beginTransaction();
-           transactionStarted = true;
+            // Step 4: Start transaction
+            await connection.beginTransaction();
+            transactionStarted = true;
 
-            //step 7 : Check whether complaint exists
-            const[existingComplaint] = await db.execute(
+            // Step 5: Check whether complaint exists
+            const [existingComplaint] = await connection.execute(
                 "SELECT id FROM complaints WHERE id = ? FOR UPDATE",
                 [complaintId]
             );
 
-            if(existingComplaint.length === 0)
-            {
+            if (existingComplaint.length === 0) {
+
                 await connection.rollback();
                 transactionStarted = false;
 
                 return res.status(404).json({
-                    success : false,
-                    message : "Complaint not found"
+                    success: false,
+                    message: "Complaint not found"
                 });
             }
 
-            //step 8 : Check whether the user exists and is a worker
-            const[worker] = await db.execute(
+            // Step 6: Check whether user exists and is a worker
+            const [worker] = await connection.execute(
                 "SELECT id, name FROM users WHERE id = ? AND role = ?",
                 [workerId, "worker"]
             );
 
-            if(worker.length === 0)
-            {
-                await db.connection.rollback();
+            if (worker.length === 0) {
+
+                await connection.rollback();
                 transactionStarted = false;
 
                 return res.status(404).json({
-                    success : false,
-                    message : "Worker not found. Please provide a valid worker ID."
+                    success: false,
+                    message: "Worker not found. Please provide a valid worker ID."
                 });
             }
 
-            //step 9 : Assign worker to complaint
-            const updatesql = `
-            UPDATE complaints
-            SET assigned_to = ?
-            WHERE id = ?
+            // Step 7: Assign worker to complaint
+            const updateSql = `
+                UPDATE complaints
+                SET assigned_to = ?
+                WHERE id = ?
             `;
 
             await connection.execute(
-            updatesql,
-            [workerId, complaintId]);
+                updateSql,
+                [workerId, complaintId]
+            );
 
-            //10 : Create notification fro the assigned worker
+            // Step 8: Create notification for assigned worker
             const notificationSql = `
-            INSERT INTO notifications
-            (user_id, complaint_id, message)
-            VALUES(?, ?, ?)
+                INSERT INTO notifications
+                (user_id, complaint_id, message)
+                VALUES (?, ?, ?)
             `;
-            const message = "A new complaint has been assigned to you";
 
             await connection.execute(
                 notificationSql,
-                [workerId, complaintId, message]
+                [
+                    workerId,
+                    complaintId,
+                    "A new complaint has been assigned to you"
+                ]
             );
 
-            //step 11 : Fetch updated complaint
+            // Step 9: Fetch updated complaint
             const [updatedComplaint] = await connection.execute(
-                "SELECT *FROM complaints WHERE id = ?",
+                "SELECT * FROM complaints WHERE id = ?",
                 [complaintId]
             );
 
-            //12 : Commit transaction
+            // Step 10: Commit transaction
             await connection.commit();
             transactionStarted = false;
 
-            //step 13 : Send success response
+            // Step 11: Send successful response
             return res.status(200).json({
-                success : true,
-                message : "Worker assigned successfully",
-                assignedWorker : worker[0]
+                success: true,
+                message: "Worker assigned successfully",
+                assignedWorker: worker[0],
+                complaint: updatedComplaint[0]
             });
 
-        }
-         catch (error) {
+        } catch (error) {
 
             // Rollback if transaction is still active
             if (connection && transactionStarted) {
-                await connection.rollback();
-                transactionStarted = false;
+                try {
+                    await connection.rollback();
+                    transactionStarted = false;
+                } catch (rollbackError) {
+                    console.error("Rollback error:", rollbackError);
+                }
             }
 
             next(error);
-        }
-        finally {
+
+        } finally {
 
             // Release database connection
             if (connection) {
                 connection.release();
             }
+
         }
 
     }

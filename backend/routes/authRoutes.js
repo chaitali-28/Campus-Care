@@ -181,4 +181,34 @@ router.post('/login',async (req, res)=>{
         });
     }
 });
+
+
+// GET: Fetch all registered workers
+router.get('/workers', async (req, res) => {
+    try {
+
+        // Fetch only users whose role is worker
+        const [workers] = await db.execute(
+            `SELECT id, name, email
+             FROM users
+             WHERE role = ?`,
+            ['worker']
+        );
+
+        return res.status(200).json({
+            success: true,
+            count: workers.length,
+            workers: workers
+        });
+
+    } catch (error) {
+
+        console.error('Fetch Workers Error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch workers'
+        });
+    }
+});
 module.exports = router;
